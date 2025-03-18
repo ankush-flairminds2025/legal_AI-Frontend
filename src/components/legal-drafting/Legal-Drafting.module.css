@@ -131,7 +131,8 @@
     overflow-y: auto;
     max-height: 60vh;
     padding: 10px;
-    color: black
+    color: black;
+    text-align: left;
   }
   
   /* Loader Animation */
