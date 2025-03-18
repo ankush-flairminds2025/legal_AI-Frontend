@@ -74,14 +74,14 @@ const LegalDrafting = () => {
 
       {selectedDomain && (
         <div className={styles.listContainer}>
-          <ul className={styles.list}>
+          <div className={styles.list}>
             {options.map((option) => (
               <li key={option} className={styles.listItem}>
                 <span>{option}</span>
                 <button className={`${styles.selectButton} ${selectedOption === option ? styles.selected : ""}`} onClick={() => handleSelect(option)}>Select</button>
               </li>
             ))}
-          </ul>
+          </div>
           {selectedOption && <button className={styles.sendButton} onClick={openPopup}>Send</button>}
         </div>
       )}
