@@ -7,6 +7,23 @@
   transition: all 0.3s ease-in-out; /* Smooth transition */
 }
 
+.listItem {
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid #2a1b64;
+  border-radius: 5px;
+  background-color: #ebebeb;
+}
+
+.link {
+  text-decoration: none;
+  color: #333;
+}
+
+.link:hover {
+  color: #007bff;
+}
+
 /* Medium Screens (Tablets) */
 @media (max-width: 1024px) {
   .sidebar {
@@ -27,6 +44,8 @@
 
   .listItem {
     justify-content: center; /* Center icons */
+    padding: 5px; /* Adjust padding */
+    margin-bottom: 5px; /* Adjust margin */
   }
 
   .link {
@@ -39,5 +58,10 @@
   .sidebar {
     width: 0; /* Hide sidebar completely */
     overflow: hidden;
+  }
+
+  .listItem {
+    padding: 5px; /* Adjust padding */
+    margin-bottom: 5px; /* Adjust margin */
   }
 }
