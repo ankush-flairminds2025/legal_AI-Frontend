@@ -1,6 +1,6 @@
 /* Main container */
 .container {
-    text-align: center;
+    text-align: left;
     padding: 20px;
   }
   
@@ -16,15 +16,15 @@
   
   /* List container */
   .listContainer {
-    text-align: center;
+    text-align: left;
     margin-top: 20px;
   }
   
   /* List styling */
   .list {
     list-style: none;
-    padding: 0;
-    margin: 0 auto;
+    padding: 15;
+    margin: 0;
     width: 50%;
   }
   
@@ -36,10 +36,14 @@
     padding: 10px;
     margin-bottom: 8px;
     border: 1px solid #ddd;
-    border-radius: 5px;
-    background: #140606;
+    border-radius: 5px; 
+    /* background: #140606; */
+    transition: box-shadow 0.3s;
   }
-  
+  .listItem:hover {
+    box-shadow: 0 10px 10px rgba(255, 255, 255, 0.2); /* Add shadow on hover */
+  }
+
   /* Select button */
   .selectButton {
     background: #007bff;
