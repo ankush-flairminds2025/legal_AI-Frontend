@@ -91,7 +91,7 @@ const LegalDrafting = () => {
         <div className={styles.popupOverlay}>
           <div className={styles.popup}>
             <div className={styles.popupHeader}>
-              <span>Draft Document</span>
+              <span>{selectedCategory} {'--'} {selectedOption}</span>
               <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
             </div>
             <div className={styles.popupContent}>
