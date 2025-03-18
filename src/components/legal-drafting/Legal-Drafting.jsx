@@ -5,7 +5,7 @@ import styles from "./Legal-Drafting.module.css";
 const LegalDrafting = () => {
   const [data, setData] = useState({});
   const [categories, setCategories] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedDomain, setSelectedDomain] = useState("");
   const [options, setOptions] = useState([]);
   const [selectedOption, setSelectedOption] = useState(null);
   const [showPopup, setShowPopup] = useState(false);
@@ -26,8 +26,8 @@ const LegalDrafting = () => {
     fetchCategories();
   }, []);
 
-  const handleCategoryChange = (event) => {
-    setSelectedCategory(event.target.value);
+  const handleDomainChange = (event) => {
+    setSelectedDomain(event.target.value);
     setOptions(data[event.target.value] || []);
     setSelectedOption(null);
   };
@@ -37,8 +37,8 @@ const LegalDrafting = () => {
   };
 
   const openPopup = async () => {
-    if (!selectedCategory || !selectedOption) {
-      alert("Please select a category and an option before sending.");
+    if (!selectedDomain || !selectedOption) {
+      alert("Please select a domain and an option before sending.");
       return;
     }
 
@@ -49,7 +49,7 @@ const LegalDrafting = () => {
     try {
       const response = await axios.post(
         "http://127.0.0.1:8000/query",
-        { domain: selectedCategory, sub_domain: selectedOption, prompt: "This prompt will be ignored." }
+        { domain: selectedDomain, sub_domain: selectedOption, prompt: "This prompt will be ignored." }
       );
 
       setPopupContent(response.data);
@@ -64,15 +64,15 @@ const LegalDrafting = () => {
     <div className={styles.container}>
       <h1 className={styles.title}>Legal Drafting</h1>
 
-      <label htmlFor="categoryDropdown" className={styles.dropdownLabel}>Select a Category:</label>
-      <select id="categoryDropdown" value={selectedCategory} onChange={handleCategoryChange} className={styles.dropdown}>
+      <label htmlFor="domainDropdown" className={styles.dropdownLabel}>Select Domain: </label>
+      <select id="domainDropdown" value={selectedDomain} onChange={handleDomainChange} className={styles.dropdown}>
         <option value="" disabled>Select a Domain</option>
-        {categories.map((category) => (
-          <option key={category} value={category}>{category}</option>
+        {categories.map((domain) => (
+          <option key={domain} value={domain}>{domain}</option>
         ))}
       </select>
 
-      {selectedCategory && (
+      {selectedDomain && (
         <div className={styles.listContainer}>
           <ul className={styles.list}>
             {options.map((option) => (
@@ -91,7 +91,7 @@ const LegalDrafting = () => {
         <div className={styles.popupOverlay}>
           <div className={styles.popup}>
             <div className={styles.popupHeader}>
-              <span>{selectedCategory} {'--'} {selectedOption}</span>
+              <span>{selectedDomain} {'--'} {selectedOption}</span>
               <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
             </div>
             <div className={styles.popupContent}>
