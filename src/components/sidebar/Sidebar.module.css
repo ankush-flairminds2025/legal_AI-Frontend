@@ -1,0 +1,43 @@
+.sidebar {
+  width: 16rem; /* Default width for larger screens */
+  height: 100vh;
+  background-color: #2d3748;
+  color: white;
+  padding: 1rem;
+  transition: all 0.3s ease-in-out; /* Smooth transition */
+}
+
+/* Medium Screens (Tablets) */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 12rem; /* Reduce width for medium devices */
+  }
+}
+
+/* Small Screens (Phones) */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 4rem; /* Collapse sidebar */
+    padding: 0.5rem;
+  }
+
+  .title {
+    display: none; /* Hide menu title */
+  }
+
+  .listItem {
+    justify-content: center; /* Center icons */
+  }
+
+  .link {
+    font-size: 0; /* Hide text, only icons visible */
+  }
+}
+
+/* Very Small Screens (Mobile) */
+@media (max-width: 480px) {
+  .sidebar {
+    width: 0; /* Hide sidebar completely */
+    overflow: hidden;
+  }
+}
