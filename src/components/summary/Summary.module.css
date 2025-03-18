@@ -1,15 +1,12 @@
 /* Summary Page Styling */
-.summaryContainer {
-    padding: 1rem; /* p-4 */
-  }
+.container {
+  text-align: left;
+  padding: 20px;
+}
   
-  .title {
-    font-size: 1.5rem; /* text-2xl */
-    font-weight: bold; /* font-bold */
-    margin-bottom: 1rem; /* mb-4 */
-  }
+  
   
   .paragraph {
-    color: #4a5568; /* text-gray-700 */
+    color: #ffffff; /* text-gray-700 */
   }
   
