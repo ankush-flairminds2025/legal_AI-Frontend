@@ -64,7 +64,7 @@ const LegalDrafting = () => {
     <div className={styles.container}>
       <h1 className={styles.title}>Legal Drafting</h1>
 
-      <label htmlFor="domainDropdown" className={styles.dropdownLabel}>Select Domain: </label>
+      <label htmlFor="domainDropdown" className={styles.dropdownLabel}></label>
       <select id="domainDropdown" value={selectedDomain} onChange={handleDomainChange} className={styles.dropdown}>
         <option value="" disabled>Select a Domain</option>
         {categories.map((domain) => (
@@ -77,8 +77,8 @@ const LegalDrafting = () => {
           <ul className={styles.list}>
             {options.map((option) => (
               <li key={option} className={styles.listItem}>
-                <button className={`${styles.selectButton} ${selectedOption === option ? styles.selected : ""}`} onClick={() => handleSelect(option)}>Select</button>
                 <span>{option}</span>
+                <button className={`${styles.selectButton} ${selectedOption === option ? styles.selected : ""}`} onClick={() => handleSelect(option)}>Select</button>
               </li>
             ))}
           </ul>

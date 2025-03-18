@@ -36,7 +36,7 @@
     padding: 10px;
     margin-bottom: 8px;
     border: 1px solid #ddd;
-    border-radius: 5px; 
+    border-radius: 10px; 
     /* background: #140606; */
     transition: box-shadow 0.3s;
   }
