@@ -6,7 +6,7 @@ import styles from "./Summary.module.css";
 
 const SummaryPage = () => {
   const [file, setFile] = useState(null);
-  const [analysisType, setAnalysisType] = useState("summary");
+  const [analysisType, setAnalysisType] = useState("Summary");
   const [result, setResult] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
@@ -76,8 +76,8 @@ const SummaryPage = () => {
             onChange={(e) => setAnalysisType(e.target.value)}
             className={styles.dropdown}
           >
-            <option value="summary">Summary</option>
-            <option value="legal_analysis">Legal Analysis</option>
+            <option value="Summary">Summary</option>
+            <option value="Legal analysis">Legal Analysis</option>
           </select>
         </div>
         <button onClick={handleAnalyze} className={styles.analyzeButton}>
