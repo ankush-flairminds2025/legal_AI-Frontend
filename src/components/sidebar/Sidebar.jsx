@@ -6,16 +6,16 @@ const Sidebar = () => {
     <div className={styles.sidebar}>
       <h2 className={styles.title}>Menu</h2>
       <div>
-        <div className={styles.listItem} title="Draft Real Estate legal documents.">
-          <Link to="/Legal-Drafting" className={styles.link}>
+        <Link to="/Legal-Drafting" className={styles.link}>
+          <div className={styles.listItem} title="Draft Real Estate legal documents.">
             Legal Drafting
-          </Link>
-        </div>
-        <div className={styles.listItem} title="Create summary of uploaded documents.">
-          <Link to="/Summary" className={styles.link}>
+          </div>
+        </Link>
+        <Link to="/Summary" className={styles.link}>
+          <div className={styles.listItem} title="Create summary of uploaded documents.">
             Summary
-          </Link>
-        </div>
+          </div>
+        </Link>
       </div>
     </div>
   );
