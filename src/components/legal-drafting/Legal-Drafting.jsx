@@ -36,6 +36,15 @@ const LegalDrafting = () => {
     setSelectedOption(option);
   };
 
+  const handleDownload = () => {
+    const element = document.createElement("a");
+    const file = new Blob([popupContent], { type: 'text/html' });
+    element.href = URL.createObjectURL(file);
+    element.download = selectedOption + ".html";
+    document.body.appendChild(element); // Required for this to work in FireFox
+    element.click();
+  };
+
   const openPopup = async () => {
     if (!selectedDomain || !selectedOption) {
       alert("Please select a domain and an option before sending.");
@@ -96,6 +105,7 @@ const LegalDrafting = () => {
             </div>
             <div className={styles.popupContent}>
               {isFetching ? <div className={styles.loader}></div> : <div dangerouslySetInnerHTML={{ __html: popupContent }} />}
+              <button className={styles.downloadButton} onClick={handleDownload}>Download</button>
             </div>
           </div>
         </div>
