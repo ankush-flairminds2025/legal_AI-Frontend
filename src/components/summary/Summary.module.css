@@ -1,12 +1,134 @@
-/* Summary Page Styling */
+/* Container styling */
 .container {
   text-align: left;
   padding: 20px;
 }
-  
-  
-  
-  .paragraph {
-    color: #ffffff; /* text-gray-700 */
-  }
-  
+
+/* Card Styling */
+.card {
+  background-color: #222;
+  padding: 4rem;
+  border-radius: 12px;
+  box-shadow: 0px 4px 10px rgba(255, 255, 255, 0.2);
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+}
+
+/* Dropzone Styling */
+.dropzone {
+  border: 2px dashed #2478c2;
+  padding: 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+  color: white;
+}
+
+.dropzone.active {
+  background-color: rgba(76, 175, 80, 0.2);
+}
+
+/* Icon Styling */
+.icon {
+  width: 50px;
+  height: 50px;
+  color: #4caf50;
+}
+
+/* File Name */
+.file-name {
+  margin-top: 10px;
+  color: white;
+}
+
+/* Button Container */
+.button-container {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Upload Button */
+.upload-button {
+  background-color: #4caf50;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.upload-button:hover {
+  background-color: #45a049;
+}
+
+.uploadButton,
+.analyzeButton {
+  background: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.uploadButton:hover,
+.analyzeButton:hover {
+  background: #0056b3;
+}
+
+.dropdown {
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  margin-right: 10px;
+}
+
+.popupOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  max-width: 500px;
+  width: 100%;
+}
+
+.popupHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: red;
+}
+
+.popupContent {
+  margin-bottom: 20px;
+}
+
+.loader {
+  font-size: 1.5rem;
+  color: #007bff;
+}
