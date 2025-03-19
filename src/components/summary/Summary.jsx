@@ -40,7 +40,7 @@ const SummaryPage = () => {
           },
         });
         console.log('-->',response.data)
-        setResult(response.data.result);
+        setResult(response.data);
       } catch (error) {
         setResult("Error analyzing file.");
         console.error("Error analyzing file:", error);
@@ -93,7 +93,7 @@ const SummaryPage = () => {
               <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
             </div>
             <div className={styles.popupContent}>
-              {isFetching ? <div className={styles.loader}></div> : <div>{result}</div>}
+              {isFetching ? <div className={styles.loader}></div> : <div dangerouslySetInnerHTML={{ __html: result }} />}
             </div>
           </div>
         </div>
