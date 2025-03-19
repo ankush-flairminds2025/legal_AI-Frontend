@@ -15,7 +15,7 @@ const LegalDrafting = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get("http://127.0.0.1:8000/draft_document");
+        const response = await axios.get("http://127.0.0.1:8000/api/legal-draft/draft_document");
         setData(response.data.response);
         setCategories(Object.keys(response.data.response));
       } catch (err) {
@@ -57,7 +57,7 @@ const LegalDrafting = () => {
 
     try {
       const response = await axios.post(
-        "http://127.0.0.1:8000/query",
+        "http://127.0.0.1:8000/api/query-process/query",
         { domain: selectedDomain, sub_domain: selectedOption, prompt: "This prompt will be ignored." }
       );
 

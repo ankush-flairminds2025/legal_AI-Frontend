@@ -34,7 +34,7 @@ const SummaryPage = () => {
       setResult("");
 
       try {
-        const response = await axios.post("http://127.0.0.1:8000/summarize_file", formData, {
+        const response = await axios.post("http://127.0.0.1:8000/api/summary/summarize_file", formData, {
           headers: {
             "Content-Type": "multipart/form-data",
           },
