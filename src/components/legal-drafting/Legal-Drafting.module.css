@@ -42,6 +42,7 @@
   }
   .listItem:hover {
     box-shadow: 0 10px 10px rgba(255, 255, 255, 0.2); /* Add shadow on hover */
+    background: #5ba6f6;
   }
 
   /* Select button */
