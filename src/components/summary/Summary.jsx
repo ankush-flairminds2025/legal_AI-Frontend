@@ -51,7 +51,7 @@ const SummaryPage = () => {
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>Summary</h1>
+      <h1 className={styles.title}>Analysis</h1>
       <div className={styles.card}>
         <div
           {...getRootProps()}

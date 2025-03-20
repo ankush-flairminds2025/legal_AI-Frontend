@@ -11,7 +11,7 @@ function App() {
         <Sidebar />
         <main className="content">
           <Routes>
-            <Route path="/Summary" element={<SummaryPage />} />
+            <Route path="/analysis" element={<SummaryPage />} />
             <Route path="/Legal-Drafting" element={<LegalDrafting />} />
             {/* <Routes path="/Legal-Drafting" element={<LegalDrafting/>} /> */}
           </Routes>

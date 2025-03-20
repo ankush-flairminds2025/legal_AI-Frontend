@@ -11,9 +11,9 @@ const Sidebar = () => {
             Legal Drafting
           </div>
         </Link>
-        <Link to="/Summary" className={styles.link}>
-          <div className={styles.listItem} title="Create summary of uploaded documents.">
-            Summary
+        <Link to="/analysis" className={styles.link}>
+          <div className={styles.listItem} title="Create analysis of uploaded document.">
+            Analysis
           </div>
         </Link>
       </div>
