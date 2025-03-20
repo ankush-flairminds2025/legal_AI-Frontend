@@ -12,7 +12,7 @@ function App() {
         <main className="content">
           <Routes>
             <Route path="/analysis" element={<SummaryPage />} />
-            <Route path="/Legal-Drafting" element={<LegalDrafting />} />
+            <Route path="/legal-drafting" element={<LegalDrafting />} />
             {/* <Routes path="/Legal-Drafting" element={<LegalDrafting/>} /> */}
           </Routes>
         </main>

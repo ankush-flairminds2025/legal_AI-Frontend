@@ -6,7 +6,7 @@ const Sidebar = () => {
     <div className={styles.sidebar}>
       <h2 className={styles.title}>Menu</h2>
       <div>
-        <Link to="/Legal-Drafting" className={styles.link}>
+        <Link to="/legal-drafting" className={styles.link}>
           <div className={styles.listItem} title="Draft Real Estate legal documents.">
             Legal Drafting
           </div>
