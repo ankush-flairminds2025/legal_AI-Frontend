@@ -63,7 +63,7 @@ const SummaryPage = () => {
           {file && <p className={styles.fileName}>{file.name}</p>}
         </div>
 
-        <div className="button-container">
+        <div className={styles.buttonContainer}>
           <select
             value={analysisType}
             onChange={(e) => setAnalysisType(e.target.value)}
@@ -74,9 +74,11 @@ const SummaryPage = () => {
             <option value="legal_analysis">Legal Analysis</option>
           </select>
         </div>
+        <div className={styles.buttonContainer}>
         <button onClick={handleAnalyze} className={styles.analyzeButton}>
           Send
         </button>
+        </div>
       </div>
 
       {showPopup && (
