@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Sidebar from "./components/sidebar/Sidebar";
 import SummaryPage from "./components/summary/Summary";
 import LegalDrafting from "./components/legal-drafting/Legal-Drafting";
+import CustomDraftPage from "./components/custom-draft/customDraft";
 import "./App.css"; // Import global styles
 
 function App() {
@@ -13,7 +14,7 @@ function App() {
           <Routes>
             <Route path="/analysis" element={<SummaryPage />} />
             <Route path="/legal-drafting" element={<LegalDrafting />} />
-            {/* <Routes path="/Legal-Drafting" element={<LegalDrafting/>} /> */}
+            <Route path="/custom-draft" element={<CustomDraftPage  />} />
           </Routes>
         </main>
       </div>

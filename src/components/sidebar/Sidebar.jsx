@@ -16,6 +16,11 @@ const Sidebar = () => {
             Analysis
           </div>
         </Link>
+        <Link to="/custom-draft" className={styles.link}>
+          <div className={styles.listItem} title="Draft custom legal documents.">
+            Custom Draft
+          </div>
+        </Link>
       </div>
     </div>
   );

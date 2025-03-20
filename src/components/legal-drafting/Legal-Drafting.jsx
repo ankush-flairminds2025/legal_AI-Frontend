@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import styles from "./Legal-Drafting.module.css";
+import { Link } from "react-router-dom";
 
 const LegalDrafting = () => {
   const [data, setData] = useState({});
@@ -80,7 +81,9 @@ const LegalDrafting = () => {
           <option key={domain} value={domain}>{domain}</option>
         ))}
       </select>
-      <button className={styles.customButton} disabled="disabled" title="Draft custom legal documents.">+Custom</button>
+      <Link to="/custom-draft" className={styles.link}>
+      <button className={styles.customButton} title="Draft custom legal documents.">+Custom</button>
+      </Link>
       {selectedDomain && (
         <div className={styles.listContainer}>
           <div className={styles.list}>
