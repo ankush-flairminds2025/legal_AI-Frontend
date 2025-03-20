@@ -160,6 +160,7 @@
   .customButton{
     background-color: white;
     color: #000000;
+    margin-left: 10px;
   }
   .customButton:hover{
     color: #007bff;
