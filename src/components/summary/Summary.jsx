@@ -27,8 +27,7 @@ const SummaryPage = () => {
     if (file) {
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("analysisType", analysisType);
-
+      formData.append("analysis_type", analysisType);
       setShowPopup(true);
       setIsFetching(true);
       setResult("");
@@ -39,7 +38,7 @@ const SummaryPage = () => {
             "Content-Type": "multipart/form-data",
           },
         });
-        console.log('-->',response.data)
+        
         setResult(response.data);
       } catch (error) {
         setResult("Error analyzing file.");
@@ -76,8 +75,9 @@ const SummaryPage = () => {
             onChange={(e) => setAnalysisType(e.target.value)}
             className={styles.dropdown}
           >
-            <option value="Summary">Summary</option>
-            <option value="Legal analysis">Legal Analysis</option>
+            <option value="summary">Summary</option>
+            <option value="intent">Intent</option>
+            <option value="legal_analysis">Legal Analysis</option>
           </select>
         </div>
         <button onClick={handleAnalyze} className={styles.analyzeButton}>
