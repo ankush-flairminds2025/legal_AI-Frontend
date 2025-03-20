@@ -64,12 +64,6 @@ const SummaryPage = () => {
         </div>
 
         <div className="button-container">
-          <button
-            onClick={() => document.querySelector("input[type='file']").click()}
-            className={styles.uploadButton}
-          >
-            Select File
-          </button>
           <select
             value={analysisType}
             onChange={(e) => setAnalysisType(e.target.value)}

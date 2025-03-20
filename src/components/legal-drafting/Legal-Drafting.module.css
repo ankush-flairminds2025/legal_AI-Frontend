@@ -156,3 +156,11 @@
     100% { transform: rotate(360deg); }
   }
   
+
+  .customButton{
+    background-color: white;
+    color: #000000;
+  }
+  .customButton:hover{
+    color: #007bff;
+  }

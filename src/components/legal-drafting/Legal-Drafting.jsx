@@ -80,7 +80,7 @@ const LegalDrafting = () => {
           <option key={domain} value={domain}>{domain}</option>
         ))}
       </select>
-
+      <button className={styles.customButton} disabled="disabled" title="Draft custom legal documents.">+Custom</button>
       {selectedDomain && (
         <div className={styles.listContainer}>
           <div className={styles.list}>
