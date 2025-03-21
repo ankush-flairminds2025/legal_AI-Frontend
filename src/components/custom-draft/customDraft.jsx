@@ -75,7 +75,7 @@ const CustomDraftPage = () => {
             <label className={styles.formLabel}>Title / Document Type</label>
             <textarea
             className={styles.formTextarea}
-            placeholder="Enter document title"
+            placeholder="Enter document Title / Type"
             ></textarea>
             <div
               {...getRootProps()}
