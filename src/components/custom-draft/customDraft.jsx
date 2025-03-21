@@ -25,22 +25,38 @@ const CustomDraftPage = () => {
       multiple: false,
     });
   
+    // Handle file, text, and metadata submission
     const handleCustomGeneration = async () => {
-      if (file) {
+      if (file && documentType.trim() !== "") {
         const formData = new FormData();
         formData.append("sample_file", file);
         formData.append("document_type", documentType);
+
+        // Convert key-value pairs to JSON and append
+        const metadata = keyValues.reduce((acc, { key, value }) => {
+          if (key.trim() !== "" && value.trim() !== "") {
+            acc[key] = value;
+          }
+          return acc;
+        }, {});
+
+        formData.append("options", JSON.stringify(metadata));
+
         setShowPopup(true);
         setIsFetching(true);
         setResult("");
-  
+
         try {
-          const response = await axios.post("http://127.0.0.1:8000/api/custom-doc/generate_custom_draft", formData, {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          });
-          
+          const response = await axios.post(
+            "http://127.0.0.1:8000/api/custom-doc/generate_custom_draft",
+            formData,
+            {
+              headers: {
+                "Content-Type": "multipart/form-data",
+              },
+            }
+          );
+
           setResult(response.data);
         } catch (error) {
           setResult("Error analyzing file.");
@@ -48,9 +64,12 @@ const CustomDraftPage = () => {
         } finally {
           setIsFetching(false);
         }
+      } else {
+        alert("Please upload a file and enter a document type.");
       }
     };
 
+    // Handle dynamic key-value input changes
     const addKeyValue = () => {
         setKeyValues([...keyValues, { key: "", value: "" }]);
       };
@@ -76,71 +95,77 @@ const CustomDraftPage = () => {
             <textarea
             className={styles.formTextarea}
             placeholder="Enter document Title / Type"
-            ></textarea>
-            <div
-              {...getRootProps()}
-              className={`${styles.dropzone} ${isDragActive ? styles.active : ""}`}
-            >
-              <input {...getInputProps()} />
-              <UploadCloud className={styles.icon} />
-              <p>Drag & drop a document here, or click to select</p>
-              {file && <p className={styles.fileName}>{file.name}</p>}
-            </div>
+            value={documentType}
+            onChange={(e) => setDocumentType(e.target.value)} // Update state on change
+        ></textarea>
 
-            {/* Key-Value Pairs */}
-            <div className={styles.keyValueSection}>
-            <label className={styles.formLabel}>Metadata</label>
-            {keyValues.map((pair, index) => (
-                <div key={index} className={styles.keyValueRow}>
-                <input
-                    type="text"
-                    placeholder="Key"
-                    className={styles.keyInput}
-                    value={pair.key}
-                    onChange={(e) => handleInputChange(index, "key", e.target.value)}
-                />
-                <input
-                    type="text"
-                    placeholder="Value"
-                    className={styles.valueInput}
-                    value={pair.value}
-                    onChange={(e) => handleInputChange(index, "value", e.target.value)}
-                />
-                <button
-                    onClick={() => removeKeyValue(index)}
-                    className={styles.removeButton}
-                >
-                    ✖
-                </button>
-                </div>
-            ))}
-            <button onClick={addKeyValue} className={styles.addKeyValueButton}>
-                + Add Key-Value
-            </button>
+        {/* File Upload */}
+        <div
+          {...getRootProps()}
+          className={`${styles.dropzone} ${isDragActive ? styles.active : ""}`}
+        >
+          <input {...getInputProps()} />
+          <UploadCloud className={styles.icon} />
+          <p>Drag & drop a document here, or click to select</p>
+          {file && <p className={styles.fileName}>{file.name}</p>}
+        </div>
+
+        {/* Key-Value Pairs */}
+        <div className={styles.keyValueSection}>
+          <label className={styles.formLabel}>Metadata</label>
+          {keyValues.map((pair, index) => (
+            <div key={index} className={styles.keyValueRow}>
+              <input
+                type="text"
+                placeholder="Key"
+                className={styles.keyInput}
+                value={pair.key}
+                onChange={(e) => handleInputChange(index, "key", e.target.value)}
+              />
+              <input
+                type="text"
+                placeholder="Value"
+                className={styles.valueInput}
+                value={pair.value}
+                onChange={(e) => handleInputChange(index, "value", e.target.value)}
+              />
+              <button
+                onClick={() => removeKeyValue(index)}
+                className={styles.removeButton}
+              >
+                ✖
+              </button>
             </div>
-            <div className={styles.buttonContainer}>
-            <button onClick={handleCustomGeneration} className={styles.analyzeButton}>
-              Send
-            </button>
+          ))}
+          <button onClick={addKeyValue} className={styles.addKeyValueButton}>
+            + Add Key-Value
+          </button>
+        </div>
+
+        {/* Submit Button */}
+        <div className={styles.buttonContainer}>
+          <button onClick={handleCustomGeneration} className={styles.analyzeButton}>
+            Send
+          </button>
+        </div>
+      </div>
+
+      {/* Popup */}
+      {showPopup && (
+        <div className={styles.popupOverlay}>
+          <div className={styles.popup}>
+            <div className={styles.popupHeader}>
+              <span>Analysis Result</span>
+              <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
+            </div>
+            <div className={styles.popupContent}>
+              {isFetching ? <div className={styles.loader}></div> : <div dangerouslySetInnerHTML={{ __html: result }} />}
             </div>
           </div>
-    
-          {showPopup && (
-            <div className={styles.popupOverlay}>
-              <div className={styles.popup}>
-                <div className={styles.popupHeader}>
-                  <span>{analysisType}</span>
-                  <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
-                </div>
-                <div className={styles.popupContent}>
-                  {isFetching ? <div className={styles.loader}></div> : <div dangerouslySetInnerHTML={{ __html: result }} />}
-                </div>
-              </div>
-            </div>
-          )}
         </div>
-      );
-    };
-    
-  
-  export default CustomDraftPage;
+      )}
+    </div>
+  );
+};
+
+export default CustomDraftPage;
