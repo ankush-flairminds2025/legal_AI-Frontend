@@ -196,8 +196,8 @@ const CustomDraftPage = () => {
 
               {/* Submit Button */}
               <div className={styles.buttonContainer}>
-                <button onClick={handleCustomGeneration} className={styles.analyzeButton}>
-                  Send
+                <button onClick={handleCustomGeneration} className={styles.submitButton}>
+                  Submit
                 </button>
               </div>
             </div>
