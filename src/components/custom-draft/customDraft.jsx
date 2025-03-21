@@ -68,7 +68,7 @@ const CustomDraftPage = () => {
           setIsFetching(false);
         }
       } else {
-        alert("Please upload a file and enter a document type.");
+        alert("Please enter a document type.");
       }
     };
 
