@@ -27,9 +27,12 @@ const CustomDraftPage = () => {
   
     // Handle file, text, and metadata submission
     const handleCustomGeneration = async () => {
-      if (file && documentType.trim() !== "") {
+      if (documentType.trim() !== "") {
         const formData = new FormData();
-        formData.append("sample_file", file);
+        if (file) {
+          formData.append("sample_file", file);
+        }
+
         formData.append("document_type", documentType);
 
         // Convert key-value pairs to JSON and append
@@ -83,6 +86,15 @@ const CustomDraftPage = () => {
       const removeKeyValue = (index) => {
         const updatedKeyValues = keyValues.filter((_, i) => i !== index);
         setKeyValues(updatedKeyValues);
+      };
+
+      const handleDownload = () => {
+        const element = document.createElement("a");
+        const file = new Blob([result], { type: 'text/html' });
+        element.href = URL.createObjectURL(file);
+        element.download = documentType + ".html";
+        document.body.appendChild(element); // Required for this to work in FireFox
+        element.click();
       };
 
     return (
@@ -155,11 +167,12 @@ const CustomDraftPage = () => {
         <div className={styles.popupOverlay}>
           <div className={styles.popup}>
             <div className={styles.popupHeader}>
-              <span>Analysis Result</span>
+              <span>{documentType}</span>
               <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
             </div>
             <div className={styles.popupContent}>
               {isFetching ? <div className={styles.loader}></div> : <div dangerouslySetInnerHTML={{ __html: result }} />}
+                            <button className={styles.downloadButton} onClick={handleDownload}>Download</button>
             </div>
           </div>
         </div>
