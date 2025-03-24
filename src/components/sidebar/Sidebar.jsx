@@ -21,6 +21,11 @@ const Sidebar = () => {
             Custom Draft
           </div>
         </Link>
+        <Link to="/compare-documents" className={styles.link}>
+          <div className={styles.listItem} title="Get comparison between two legal documents.">
+            Document Comparator
+          </div>
+        </Link>
       </div>
     </div>
   );
