@@ -4,18 +4,6 @@
     padding: 20px;
   }
   
-  /* Card Styling */
-  .card {
-    background-color: #222;
-    padding: 4rem;
-    border-radius: 12px;
-    box-shadow: 0px 4px 10px rgba(255, 255, 255, 0.2);
-    text-align: center;
-    max-width: 400px;
-    width: 100%;
-    margin: auto;
-  }
-  
   /* Dropzone Styling */
   .dropzone {
     border: 2px dashed #2478c2;
@@ -28,6 +16,20 @@
   
   .dropzone.active {
     background-color: rgba(76, 175, 80, 0.2);
+  }
+
+  .uploadContainer {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;   
+  }
+
+  .dropzoneContainer {
+    flex: 1;
+    box-shadow: 0px 4px 10px rgba(255, 255, 255, 0.2);
+    padding: 4rem;
+    border-radius: 12px;
   }
   
   /* Icon Styling */
@@ -49,37 +51,25 @@
     display: flex;
     justify-content: center;
   }
-  
-  /* Upload Button */
-  .upload-button {
-    background-color: #4caf50;
+  .compareButton {
+    background-color: #007bff;
     color: white;
     padding: 10px 20px;
     border: none;
     border-radius: 5px;
     cursor: pointer;
-    transition: background-color 0.3s;
-  }
-  
-  .upload-button:hover {
-    background-color: #45a049;
-  }
-  
-  .uploadButton,
-  .analyzeButton {
-    background: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
+    font-size: 16px;
     transition: background 0.3s;
-    text-align: center;
-  }
-  
-  .uploadButton:hover,
-  .analyzeButton:hover {
-    background: #0056b3;
-  }
+    }
+
+    .compareButton:disabled {
+        background-color: #007bff;
+        cursor: not-allowed;
+    }
+
+    .compareButton:hover:not(:disabled) {
+        background-color: #0056b3;
+    }
   
   .dropdown {
     padding: 10px;
