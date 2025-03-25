@@ -6,7 +6,7 @@ import styles from "./Summary.module.css";
 
 const SummaryPage = () => {
   const [file, setFile] = useState(null);
-  const [analysisType, setAnalysisType] = useState("Summary");
+  const [analysisType, setAnalysisType] = useState("summary");
   const [result, setResult] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
