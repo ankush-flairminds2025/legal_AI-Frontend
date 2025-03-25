@@ -5,52 +5,61 @@ import { UploadCloud } from "lucide-react";
 import axios from "axios";
 
 const CompareDocumentPage = () => {
-    const [files, setFiles] = useState([]); // Store two files
+    const [file1, setFile1] = useState(null);
+    const [file2, setFile2] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
-    const [result, setResult] = useState("");
+    const [popupContent, setPopupContent] = useState("");
     const [showPopup, setShowPopup] = useState(false);
     const [isFetching, setIsFetching] = useState(false);
-    const [popupContent, setPopupContent] = useState("");
 
-    // Handle file drop
-    const onDrop = useCallback((acceptedFiles) => {
-        if (acceptedFiles.length > 2) {
-            alert("You can only upload up to two documents.");
-        } else if (acceptedFiles.length < 2) {
-            alert("Please upload two documents.");
-        } else {
-            setFiles(acceptedFiles);
-        }
-    }, []);
+    const onDrop = useCallback(
+        (acceptedFiles, index) => {
+            if (acceptedFiles.length !== 1) {
+                setErrorMessage("Please upload exactly one file per section.");
+                return;
+            }
+            setErrorMessage("");
+            if (index === 1) {
+                setFile1(acceptedFiles[0]);
+            } else {
+                setFile2(acceptedFiles[0]);
+            }
+        },
+        []
+    );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
-        onDrop,
+    const { getRootProps: getRootProps1, getInputProps: getInputProps1 } = useDropzone({
+        onDrop: (files) => onDrop(files, 1),
         accept: "application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        multiple: true, // Allow multiple files
+        multiple: false,
+    });
+
+    const { getRootProps: getRootProps2, getInputProps: getInputProps2 } = useDropzone({
+        onDrop: (files) => onDrop(files, 2),
+        accept: "application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        multiple: false,
     });
 
     const comparator = async () => {
-        if (files.length !== 2) {
-            setErrorMessage("Upload two documents.");
+        if (!file1 || !file2) {
+            setErrorMessage("Please upload two documents before comparing.");
             return;
         }
         setShowPopup(true);
         setIsFetching(true);
         setPopupContent("");
-        setErrorMessage(""); // Clear error before sending
 
         const formData = new FormData();
-        formData.append("file1", files[0]);
-        formData.append("file2", files[1]);
+        formData.append("file1", file1);
+        formData.append("file2", file2);
 
         try {
             const response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
                 headers: { "Content-Type": "multipart/form-data" },
             });
-
             setPopupContent(response.data);
         } catch (err) {
-            setPopupContent("Error fetching document.");
+            setPopupContent("Error fetching document comparison.");
         } finally {
             setIsFetching(false);
         }
@@ -59,30 +68,32 @@ const CompareDocumentPage = () => {
     return (
         <div className={styles.container}>
             <h1 className={styles.title}>Legal Document Comparator</h1>
-            <div className={styles.card}>
-                <div
-                    {...getRootProps()}
-                    className={`${styles.dropzone} ${isDragActive ? styles.active : ""}`}
-                >
-                    <input {...getInputProps()} />
-                    <UploadCloud className={styles.icon} />
-                    <p>Drag & drop two documents here, or click to select</p>
-                    {files.length > 0 && (
-                        <div className={styles.fileList}>
-                            {files.map((file, index) => (
-                                <p key={index} className={styles.fileName}>
-                                    {file.name}
-                                </p>
-                            ))}
-                        </div>
-                    )}
+            <div className={styles.uploadContainer}>
+                <div className={styles.dropzoneContainer}>
+                    <div {...getRootProps1()} className={styles.dropzone}>
+                        <input {...getInputProps1()} />
+                        <UploadCloud className={styles.icon} />
+                        <p>Upload Document 1</p>
+                        {file1 && <p className={styles.fileName}>{file1.name}</p>}
+                    </div>
                 </div>
-                {errorMessage && <p className={styles.error}>{errorMessage}</p>}
-                <div className={styles.buttonContainer}>
-                    <button onClick={comparator} className={styles.analyzeButton} disabled={files.length !== 2}>
-                        Compare
-                    </button>
+
+                <div className={styles.dropzoneContainer}>
+                    <div {...getRootProps2()} className={styles.dropzone}>
+                        <input {...getInputProps2()} />
+                        <UploadCloud className={styles.icon} />
+                        <p>Upload Document 2</p>
+                        {file2 && <p className={styles.fileName}>{file2.name}</p>}
+                    </div>
                 </div>
+            </div>
+
+            {errorMessage && <p className={styles.error}>{errorMessage}</p>}
+
+            <div className={styles.buttonContainer}>
+                <button onClick={comparator} className={styles.compareButton} disabled={!file1 || !file2}>
+                    Compare
+                </button>
             </div>
 
             {showPopup && (
