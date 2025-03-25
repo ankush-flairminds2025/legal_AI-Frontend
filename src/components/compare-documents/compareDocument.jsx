@@ -11,7 +11,7 @@ const CompareDocumentPage = () => {
     const [popupContent, setPopupContent] = useState("");
     const [showPopup, setShowPopup] = useState(false);
     const [isFetching, setIsFetching] = useState(false);
-
+    const [comparisonType, setComparisonType] = useState("")
     const onDrop = useCallback(
         (acceptedFiles, index) => {
             if (acceptedFiles.length !== 1) {
@@ -41,7 +41,7 @@ const CompareDocumentPage = () => {
     });
 
     const comparator = async () => {
-        if (!file1 || !file2) {
+        if (!file1 || !file2 || comparisonType==="") {
             setErrorMessage("Please upload two documents before comparing.");
             return;
         }
@@ -53,15 +53,31 @@ const CompareDocumentPage = () => {
         formData.append("file1", file1);
         formData.append("file2", file2);
 
-        try {
-            const response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
-                headers: { "Content-Type": "multipart/form-data" },
-            });
-            setPopupContent(response.data);
-        } catch (err) {
-            setPopupContent("Error fetching document comparison.");
-        } finally {
-            setIsFetching(false);
+        if (comparisonType==="redline"){
+            try {
+                const response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                });
+                setPopupContent(response.data);
+            } catch (err) {
+                setPopupContent("Error fetching document comparison.");
+            } finally {
+                setIsFetching(false);
+            }
+        }
+        if (comparisonType==="contextual"){
+            console.log('inside contextual')
+        
+            try {
+                const response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                });
+                setPopupContent(response.data);
+            } catch (err) {
+                setPopupContent("Error fetching document comparison.");
+            } finally {
+                setIsFetching(false);
+            }
         }
     };
 
@@ -91,7 +107,13 @@ const CompareDocumentPage = () => {
             {errorMessage && <p className={styles.error}>{errorMessage}</p>}
 
             <div className={styles.buttonContainer}>
-                <button onClick={comparator} className={styles.compareButton} disabled={!file1 || !file2}>
+                <select onClick={(e) => setComparisonType(e.target.value)} name="" id="">
+                    <option value="contextual" >Contextual</option>
+                    <option value="redline" >Redline</option>
+                </select>
+            </div>
+            <div className={styles.buttonContainer}>
+                <button onClick={comparator} className={styles.compareButton} disabled={!file1 || !file2 || comparisonType === ""}>
                     Compare
                 </button>
             </div>
