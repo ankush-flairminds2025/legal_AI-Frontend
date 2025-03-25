@@ -46,11 +46,32 @@
   }
   
   /* Button Container */
-  .buttonContainer {
+  /* .buttonContainer {
     margin-top: 10px;
     display: flex;
     justify-content: center;
   }
+  .dropdownContainer {
+    padding: '10px';  
+  } */
+
+  .dropdownContainer, .buttonContainer {
+    width: 200px; /* Set the desired width */
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    padding: 10px; /* Ensure padding is consistent */
+    margin: auto;
+}
+
+    select, button {
+      width: 100%; 
+      padding: 10px; 
+      font-size: 16px; 
+      border: 1px solid #ccc; 
+      border-radius: 4px; 
+      box-sizing: border-box;
+    }
   .compareButton {
     background-color: #007bff;
     color: white;

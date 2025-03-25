@@ -107,7 +107,7 @@ const CompareDocumentPage = () => {
             {errorMessage && <p className={styles.error}>{errorMessage}</p>}
 
             <div className={styles.buttonContainer}>
-                <select onClick={(e) => setComparisonType(e.target.value)} name="" id="">
+                <select onClick={(e) => setComparisonType(e.target.value)} >
                     <option value="contextual" >Contextual</option>
                     <option value="redline" >Redline</option>
                 </select>
