@@ -1,5 +1,5 @@
 import styles from "./compareDocument.module.css";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
 import axios from "axios";
@@ -11,22 +11,21 @@ const CompareDocumentPage = () => {
     const [popupContent, setPopupContent] = useState("");
     const [showPopup, setShowPopup] = useState(false);
     const [isFetching, setIsFetching] = useState(false);
-    const [comparisonType, setComparisonType] = useState("")
-    const onDrop = useCallback(
-        (acceptedFiles, index) => {
-            if (acceptedFiles.length !== 1) {
-                setErrorMessage("Please upload exactly one file per section.");
-                return;
-            }
-            setErrorMessage("");
-            if (index === 1) {
-                setFile1(acceptedFiles[0]);
-            } else {
-                setFile2(acceptedFiles[0]);
-            }
-        },
-        []
-    );
+    const [comparisonType, setComparisonType] = useState("");
+    const [pdfUrl, setPdfUrl] = useState(null);
+
+    const onDrop = useCallback((acceptedFiles, index) => {
+        if (acceptedFiles.length !== 1) {
+            setErrorMessage("Please upload exactly one file per section.");
+            return;
+        }
+        setErrorMessage("");
+        if (index === 1) {
+            setFile1(acceptedFiles[0]);
+        } else {
+            setFile2(acceptedFiles[0]);
+        }
+    }, []);
 
     const { getRootProps: getRootProps1, getInputProps: getInputProps1 } = useDropzone({
         onDrop: (files) => onDrop(files, 1),
@@ -41,44 +40,42 @@ const CompareDocumentPage = () => {
     });
 
     const comparator = async () => {
-        if (!file1 || !file2 || comparisonType==="") {
+        if (!file1 || !file2 || comparisonType === "") {
             setErrorMessage("Please upload two documents before comparing.");
             return;
         }
         setShowPopup(true);
         setIsFetching(true);
         setPopupContent("");
+        setPdfUrl(null);
 
         const formData = new FormData();
         formData.append("file1", file1);
         formData.append("file2", file2);
 
-        if (comparisonType==="redline"){
-            try {
-                const response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
+        try {
+            let response;
+            if (comparisonType === "redline") {
+                response = await axios.post("http://127.0.0.1:8000/api/redline-analysis/redline_analysis", formData, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                    responseType: "blob", // This ensures we receive a PDF as a Blob
+                });
+
+                const blob = new Blob([response.data], { type: "application/pdf" });
+                const url = URL.createObjectURL(blob);
+                setPdfUrl(url);
+            } else if (comparisonType === "contextual") {
+                response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
                     headers: { "Content-Type": "multipart/form-data" },
                 });
                 setPopupContent(response.data);
+            }
             } catch (err) {
                 setPopupContent("Error fetching document comparison.");
             } finally {
                 setIsFetching(false);
             }
-        }
-        if (comparisonType==="contextual"){
-            console.log('inside contextual')
-        
-            try {
-                const response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
-                    headers: { "Content-Type": "multipart/form-data" },
-                });
-                setPopupContent(response.data);
-            } catch (err) {
-                setPopupContent("Error fetching document comparison.");
-            } finally {
-                setIsFetching(false);
-            }
-        }
+                
     };
 
     return (
@@ -107,9 +104,10 @@ const CompareDocumentPage = () => {
             {errorMessage && <p className={styles.error}>{errorMessage}</p>}
 
             <div className={styles.buttonContainer}>
-                <select onClick={(e) => setComparisonType(e.target.value)} >
-                    <option value="contextual" >Contextual</option>
-                    <option value="redline" >Redline</option>
+                <select onChange={(e) => setComparisonType(e.target.value)} value={comparisonType}>
+                    <option value="">Select Comparison Type</option>
+                    <option value="contextual">Contextual</option>
+                    <option value="redline">Redline</option>
                 </select>
             </div>
             <div className={styles.buttonContainer}>
@@ -126,7 +124,16 @@ const CompareDocumentPage = () => {
                             <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
                         </div>
                         <div className={styles.popupContent}>
-                            {isFetching ? <div className={styles.loader}></div> : <div dangerouslySetInnerHTML={{ __html: popupContent }} />}
+                            {(comparisonType === "redline" && isFetching) ? (
+                                <div className={styles.loader}></div>
+                            ) : (
+                                pdfUrl && <iframe src={pdfUrl} width="100%" height="500px" />
+                            )}
+                            {(comparisonType === "contextual" && isFetching) ? (
+                                <div className={styles.loader}></div>
+                            ) : (
+                                <div dangerouslySetInnerHTML={{ __html: popupContent }} />
+                            )}
                         </div>
                     </div>
                 </div>
