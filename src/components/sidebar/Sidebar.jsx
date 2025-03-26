@@ -26,6 +26,11 @@ const Sidebar = () => {
             Document Comparator
           </div>
         </Link>
+        <Link to="/legal-bot" className={styles.link}>
+          <div className={styles.listItem} title="Get answers to your legal questions.">
+            Legal Bot
+          </div>
+        </Link>
       </div>
     </div>
   );
