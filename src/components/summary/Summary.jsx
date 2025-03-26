@@ -6,7 +6,7 @@ import styles from "./Summary.module.css";
 
 const SummaryPage = () => {
   const [file, setFile] = useState(null);
-  const [analysisType, setAnalysisType] = useState("summary");
+  const [analysisType, setAnalysisType] = useState("");
   const [result, setResult] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
@@ -24,7 +24,7 @@ const SummaryPage = () => {
   });
 
   const handleAnalyze = async () => {
-    if (file) {
+    if (file && analysisType!=="") {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("analysis_type", analysisType);
@@ -47,6 +47,9 @@ const SummaryPage = () => {
         setIsFetching(false);
       }
     }
+    else{
+      alert("Please upload a file & select analysis type");
+    }
   };
 
   return (
@@ -68,7 +71,8 @@ const SummaryPage = () => {
             value={analysisType}
             onChange={(e) => setAnalysisType(e.target.value)}
             className={styles.dropdown}
-          >
+          > 
+            <option value="">Select analysis type:</option>
             <option value="summary">Summary</option>
             <option value="intent">Intent</option>
             <option value="legal_analysis">Legal Analysis</option>
