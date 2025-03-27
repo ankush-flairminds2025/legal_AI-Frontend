@@ -1,5 +1,6 @@
 import styles from "./LegalBot.module.css";
 import axios from "axios";
+import { Type } from "lucide-react";
 import { useState } from "react";
 
 const LegalBotPage = () => {
@@ -30,6 +31,16 @@ const LegalBotPage = () => {
         }
     };    
 
+    const changeType = async (type) => {
+        const confirmChange = window.confirm("Changing type will remove all history. Do you want to proceed?");
+        if (confirmChange) {
+            setMessages([
+                { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
+            ]);
+            setQaType(type);
+        }
+    };
+
     return (
         <div className={styles.container}>
             <h1 className={styles.title}>Legal AI Assistant</h1>
@@ -41,7 +52,7 @@ const LegalBotPage = () => {
                         name="qaType" 
                         value="general" 
                         checked={qaType === "general"}
-                        onChange={() => setQaType("general")} 
+                        onChange={() => changeType("general")} 
                     /> 
                     General QA
                 </label>
@@ -51,7 +62,7 @@ const LegalBotPage = () => {
                         name="qaType" 
                         value="document" 
                         checked={qaType === "document"}
-                        onChange={() => setQaType("document")} 
+                        onChange={() => changeType("document")} 
                     /> 
                     Document-Based QA
                 </label>
