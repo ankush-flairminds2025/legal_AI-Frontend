@@ -9,6 +9,7 @@ const LegalBotPage = () => {
     ]);
     const [input, setInput] = useState("");
     const [qaType, setQaType] = useState("general");
+    const [loading, setLoading] = useState(false);
 
     const sendMessage = async () => {
         if (input.trim() === "") return;
@@ -16,6 +17,8 @@ const LegalBotPage = () => {
         const newMessages = [...messages, { text: input, type: "user" }];
         setMessages(newMessages);
         setInput("");
+        setLoading(true); 
+
         const formData = new FormData();
         formData.append("question", input);
         formData.append("flag", false);
@@ -28,75 +31,95 @@ const LegalBotPage = () => {
         } catch (error) {
             console.error("Error fetching response:", error);
             setMessages([...newMessages, { text: "Error retrieving response. Please try again.", type: "bot" }]);
+        } finally {
+            setLoading(false); 
         }
-    };    
+    };
 
     const changeType = async (type) => {
+        if (loading){
+            alert("You have to wait for the answer to arrive before switching types")
+        }
+        else {
         const confirmChange = window.confirm("Changing type will remove all history. Do you want to proceed?");
+        
         if (confirmChange) {
             setMessages([
                 { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
             ]);
             setQaType(type);
         }
+    }
     };
 
     return (
         <div className={styles.container}>
             <h1 className={styles.title}>Legal AI Assistant</h1>
             <div className={styles.card}>
-            <div className={styles.toggleOptions}>
-                <label>
-                    <input 
-                        type="radio" 
-                        name="qaType" 
-                        value="general" 
-                        checked={qaType === "general"}
-                        onChange={() => changeType("general")} 
-                    /> 
-                    General QA
-                </label>
-                <label>
-                    <input 
-                        type="radio" 
-                        name="qaType" 
-                        value="document" 
-                        checked={qaType === "document"}
-                        onChange={() => changeType("document")} 
-                    /> 
-                    Document-Based QA
-                </label>
-            </div>
+                <div className={styles.toggleOptions}>
+                    <label>
+                        <input 
+                            type="radio" 
+                            name="qaType" 
+                            value="general" 
+                            checked={qaType === "general"}
+                            onChange={() => changeType("general")} 
+                        /> 
+                        General QA
+                    </label>
+                    <label>
+                        <input 
+                            type="radio" 
+                            name="qaType" 
+                            value="document" 
+                            checked={qaType === "document"}
+                            onChange={() => changeType("document")} 
+                        /> 
+                        Document-Based QA
+                    </label>
+                </div>
 
-            <div className={styles.chatBox}>
-                {messages.map((msg, index) => (
-                    <div 
-                        key={index} 
-                        className={`${styles.message} ${msg.type === "user" ? styles.userMessage : styles.botMessage}`}
-                    >
-                        {msg.text}
+                <div className={styles.chatBox}>
+                    {messages.map((msg, index) => (
+                        <div 
+                            key={index} 
+                            className={`${styles.message} ${msg.type === "user" ? styles.userMessage : styles.botMessage}`}
+                        >
+                            {msg.text}
+                        </div>
+                    ))}
+
+                    {loading && (
+                        <div className={styles.loader}>
+                            <span className={styles.dot}></span>
+                            <span className={styles.dot}></span>
+                            <span className={styles.dot}></span>
+                        </div>
+                    )}
+                </div>
+
+                {qaType !== 'general' && (
+                    <div className={styles.fileUpload}>
+                        <label htmlFor="fileInput">📁 Upload Legal Document (Optional)</label>
+                        <input type="file" id="fileInput" />
                     </div>
-                ))}
-            </div>
+                )}
 
-            {qaType !== 'general'  && <div className={styles.fileUpload}>
-                <label htmlFor="fileInput">📁 Upload Legal Document (Optional)</label>
-                <input type="file" id="fileInput" />
-            </div>}
-
-            <div className={styles.chatInput}>
-                <input
-                    type="text"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="Ask your legal question..."
-                />
-                <button onClick={sendMessage}>Send</button>
+                <div className={styles.chatInput}>
+                    <input
+                        type="text"
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        placeholder="Ask your legal question..."
+                        disabled={loading}
+                    />
+                    <button onClick={sendMessage} disabled={loading}>
+                        {loading ? "Loading..." : "Send"}
+                    </button>
+                </div>
             </div>
-        </div>
         </div>
     );
 };
-
 
 export default LegalBotPage;
