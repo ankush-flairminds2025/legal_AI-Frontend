@@ -9,18 +9,26 @@ const LegalBotPage = () => {
     const [input, setInput] = useState("");
     const [qaType, setQaType] = useState("general");
 
-    const sendMessage = () => {
+    const sendMessage = async () => {
         if (input.trim() === "") return;
-
+    
         const newMessages = [...messages, { text: input, type: "user" }];
         setMessages(newMessages);
         setInput("");
-
-        setTimeout(() => {
-            const botResponse = "🔹 This is a sample legal answer.";
+        const formData = new FormData();
+        formData.append("question", input);
+        formData.append("flag", false);
+        try {
+            const response = await axios.post("http://127.0.0.1:8000/api/legal-bot/legal_bot", formData);
+    
+            const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
+    
             setMessages([...newMessages, { text: botResponse, type: "bot" }]);
-        }, 1000);
-    };
+        } catch (error) {
+            console.error("Error fetching response:", error);
+            setMessages([...newMessages, { text: "Error retrieving response. Please try again.", type: "bot" }]);
+        }
+    };    
 
     return (
         <div className={styles.container}>
@@ -51,7 +59,10 @@ const LegalBotPage = () => {
 
             <div className={styles.chatBox}>
                 {messages.map((msg, index) => (
-                    <div key={index} className={styles.messages}>
+                    <div 
+                        key={index} 
+                        className={`${styles.message} ${msg.type === "user" ? styles.userMessage : styles.botMessage}`}
+                    >
                         {msg.text}
                     </div>
                 ))}
