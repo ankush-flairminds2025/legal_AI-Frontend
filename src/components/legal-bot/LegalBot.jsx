@@ -1,6 +1,5 @@
 import styles from "./LegalBot.module.css";
 import axios from "axios";
-import { Type } from "lucide-react";
 import { useState } from "react";
 
 const LegalBotPage = () => {
@@ -10,10 +9,15 @@ const LegalBotPage = () => {
     const [input, setInput] = useState("");
     const [qaType, setQaType] = useState("general");
     const [loading, setLoading] = useState(false);
+    const [file, setFile] = useState(null); // State to store the selected file
+    const [flag, setFlag] = useState(false);
+    const handleFileChange = (event) => {
+        setFile(event.target.files[0]); // Store the selected file
+    };
 
     const sendMessage = async () => {
         if (input.trim() === "") return;
-    
+
         const newMessages = [...messages, { text: input, type: "user" }];
         setMessages(newMessages);
         setInput("");
@@ -21,35 +25,49 @@ const LegalBotPage = () => {
 
         const formData = new FormData();
         formData.append("question", input);
-        formData.append("flag", false);
+        formData.append("flag", flag);
+        if (file) {
+            formData.append("file", file); // Include the file if available
+        }
+
         try {
-            const response = await axios.post("http://127.0.0.1:8000/api/legal-bot/legal_bot", formData);
-    
+            const response = await axios.post("http://127.0.0.1:8000/api/legal-bot/legal_bot", formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
+
             const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
-    
+
             setMessages([...newMessages, { text: botResponse, type: "bot" }]);
         } catch (error) {
             console.error("Error fetching response:", error);
             setMessages([...newMessages, { text: "Error retrieving response. Please try again.", type: "bot" }]);
         } finally {
-            setLoading(false); 
+            setLoading(false);
         }
     };
 
     const changeType = async (type) => {
-        if (loading){
-            alert("You have to wait for the answer to arrive before switching types")
+        if (loading) {
+            alert("You have to wait for the answer to arrive before switching types");
+        } else {
+            const confirmChange = window.confirm("Changing type will remove all history. Do you want to proceed?");
+            if (confirmChange) {
+                setMessages([
+                    { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
+                ]);
+                if (type==="general"){
+                    setFlag(false)
+
+                }
+                else {
+                    setFlag(true)
+                }
+                setQaType(type);
+                setFile(null); // Reset file on type change
+            }
         }
-        else {
-        const confirmChange = window.confirm("Changing type will remove all history. Do you want to proceed?");
-        
-        if (confirmChange) {
-            setMessages([
-                { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
-            ]);
-            setQaType(type);
-        }
-    }
     };
 
     return (
@@ -101,7 +119,11 @@ const LegalBotPage = () => {
                 {qaType !== 'general' && (
                     <div className={styles.fileUpload}>
                         <label htmlFor="fileInput">📁 Upload Legal Document (Optional)</label>
-                        <input type="file" id="fileInput" />
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            onChange={handleFileChange}
+                        />
                     </div>
                 )}
 
