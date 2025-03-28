@@ -1,6 +1,7 @@
 import styles from "./LegalBot.module.css";
 import axios from "axios";
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
 
 const LegalBotPage = () => {
     const [messages, setMessages] = useState([
@@ -99,11 +100,17 @@ const LegalBotPage = () => {
 
                 <div className={styles.chatBox}>
                     {messages.map((msg, index) => (
-                        <div 
-                            key={index} 
-                            className={`${styles.message} ${msg.type === "user" ? styles.userMessage : styles.botMessage}`}
+                        <div
+                            key={index}
+                            className={`${styles.message} ${
+                                msg.type === "user" ? styles.userMessage : styles.botMessage
+                            }`}
                         >
-                            {msg.text}
+                            {msg.type === "bot" ? (
+                                <ReactMarkdown>{msg.text}</ReactMarkdown>
+                            ) : (
+                                msg.text
+                            )}
                         </div>
                     ))}
 
