@@ -2,6 +2,9 @@
 .container {
     text-align: center;
     padding: 20px;
+    display:flex;
+    flex-direction: column;
+    align-items: center;
   }
   
   /* Dropzone Styling */
@@ -63,7 +66,9 @@
     padding: 10px; /* Ensure padding is consistent */
     margin: auto;
 }
-
+  .bar{
+    width: 215px;
+  }
     select {
       width: 100%; 
       padding: 10px; 
@@ -82,6 +87,7 @@
     font-size: 16px;
     transition: background 0.3s;
     margin: auto;
+    width: 100%;
     }
 
     .compareButton:disabled {

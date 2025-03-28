@@ -102,7 +102,7 @@ const CompareDocumentPage = () => {
             </div>
 
             {errorMessage && <p className={styles.error}>{errorMessage}</p>}
-
+            <div className={styles.bar}>
             <div className={styles.buttonContainer}>
                 <select onChange={(e) => setComparisonType(e.target.value)} value={comparisonType}>
                     <option value="">Select Comparison Type</option>
@@ -115,7 +115,7 @@ const CompareDocumentPage = () => {
                     Compare
                 </button>
             </div>
-
+            </div>
             {showPopup && (
                 <div className={styles.popupOverlay}>
                     <div className={styles.popup}>

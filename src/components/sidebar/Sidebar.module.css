@@ -11,7 +11,7 @@
   margin-bottom: 10px;
   padding: 10px;
   border: 1px solid #2a1b64;
-  border-radius: 30px;
+  border-radius: 10px;
   background-color: #ebebeb;
   transition: background-color 0.3s ease-in-out; /* Smooth transition */
 }
