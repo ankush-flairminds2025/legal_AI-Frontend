@@ -28,7 +28,7 @@ const LegalBotPage = () => {
 
         const formData = new FormData();
         formData.append("question", input);
-        formData.append("flag", flag);
+        formData.append("with_file", flag);
         if (file) {
             formData.append("file", file); // Include the file if available
         }
