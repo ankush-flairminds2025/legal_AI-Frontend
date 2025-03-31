@@ -1,6 +1,6 @@
 import styles from "./LegalBot.module.css";
 import axios from "axios";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 
 const LegalBotPage = () => {
@@ -12,6 +12,8 @@ const LegalBotPage = () => {
     const [loading, setLoading] = useState(false);
     const [file, setFile] = useState(null); // State to store the selected file
     const [flag, setFlag] = useState(false);
+    const chatBoxRef = useRef(null); // Ref for the chat box
+
     const handleFileChange = (event) => {
         setFile(event.target.files[0]); // Store the selected file
     };
@@ -58,18 +60,22 @@ const LegalBotPage = () => {
                 setMessages([
                     { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
                 ]);
-                if (type==="general"){
-                    setFlag(false)
-
-                }
-                else {
-                    setFlag(true)
+                if (type === "general") {
+                    setFlag(false);
+                } else {
+                    setFlag(true);
                 }
                 setQaType(type);
                 setFile(null); // Reset file on type change
             }
         }
     };
+
+    useEffect(() => {
+        if (chatBoxRef.current) {
+            chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight;
+        }
+    }, [messages]);
 
     return (
         <div className={styles.container}>
@@ -98,7 +104,7 @@ const LegalBotPage = () => {
                     </label>
                 </div>
 
-                <div className={styles.chatBox}>
+                <div className={styles.chatBox} ref={chatBoxRef}>
                     {messages.map((msg, index) => (
                         <div
                             key={index}
@@ -131,6 +137,7 @@ const LegalBotPage = () => {
                             id="fileInput" 
                             onChange={handleFileChange}
                         />
+                        {file && <p>{file.name}</p>}
                     </div>
                 )}
 
