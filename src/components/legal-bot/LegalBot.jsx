@@ -1,6 +1,6 @@
 import styles from "./LegalBot.module.css";
 import axios from "axios";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 
 const LegalBotPage = () => {
@@ -12,6 +12,8 @@ const LegalBotPage = () => {
     const [loading, setLoading] = useState(false);
     const [file, setFile] = useState(null); // State to store the selected file
     const [flag, setFlag] = useState(false);
+    const chatBoxRef = useRef(null); // Ref for the chat box
+
     const handleFileChange = (event) => {
         setFile(event.target.files[0]); // Store the selected file
     };
@@ -26,7 +28,7 @@ const LegalBotPage = () => {
 
         const formData = new FormData();
         formData.append("question", input);
-        formData.append("flag", flag);
+        formData.append("with_file", flag);
         if (file) {
             formData.append("file", file); // Include the file if available
         }
@@ -58,12 +60,10 @@ const LegalBotPage = () => {
                 setMessages([
                     { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
                 ]);
-                if (type==="general"){
-                    setFlag(false)
-
-                }
-                else {
-                    setFlag(true)
+                if (type === "general") {
+                    setFlag(false);
+                } else {
+                    setFlag(true);
                 }
                 setQaType(type);
                 setFile(null); // Reset file on type change
@@ -71,34 +71,39 @@ const LegalBotPage = () => {
         }
     };
 
+    useEffect(() => {
+        if (chatBoxRef.current) {
+            chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight;
+        }
+    }, [messages]);
+
     return (
         <div className={styles.container}>
             <h1 className={styles.title}>Legal AI Assistant</h1>
             <div className={styles.card}>
                 <div className={styles.toggleOptions}>
-                    <label>
-                        <input 
-                            type="radio" 
-                            name="qaType" 
-                            value="general" 
-                            checked={qaType === "general"}
-                            onChange={() => changeType("general")} 
-                        /> 
-                        General QA
-                    </label>
-                    <label>
-                        <input 
-                            type="radio" 
-                            name="qaType" 
-                            value="document" 
-                            checked={qaType === "document"}
-                            onChange={() => changeType("document")} 
-                        /> 
-                        Document-Based QA
-                    </label>
+                    <input 
+                        type="radio" 
+                        id="general" 
+                        name="qaType" 
+                        value="general" 
+                        checked={qaType === "general"}
+                        onChange={() => changeType("general")} 
+                    />
+                    <label htmlFor="general">General QA</label>
+
+                    <input 
+                        type="radio" 
+                        id="document" 
+                        name="qaType" 
+                        value="document" 
+                        checked={qaType === "document"}
+                        onChange={() => changeType("document")} 
+                    />
+                    <label htmlFor="document">Document-Based QA</label>
                 </div>
 
-                <div className={styles.chatBox}>
+                <div className={styles.chatBox} ref={chatBoxRef}>
                     {messages.map((msg, index) => (
                         <div
                             key={index}
@@ -131,6 +136,7 @@ const LegalBotPage = () => {
                             id="fileInput" 
                             onChange={handleFileChange}
                         />
+                        {file && <p>{file.name}</p>}
                     </div>
                 )}
 
@@ -143,7 +149,7 @@ const LegalBotPage = () => {
                         disabled={loading}
                     />
                     <button onClick={sendMessage} disabled={loading}>
-                        {loading ? "Loading..." : "Send"}
+                        {loading ? "Send" : "Send"}
                     </button>
                 </div>
             </div>
