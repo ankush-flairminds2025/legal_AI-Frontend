@@ -108,6 +108,11 @@ body {
     font-weight: bold;
 }
 
+.chatInput button:disabled {
+    background: #007bff;
+    cursor: not-allowed;
+}
+
 .fileUpload {
     padding: 10px;
     text-align: center;
@@ -128,7 +133,7 @@ body {
 
 .loader {
     display: flex;
-    justify-content: center;
+    justify-content: left;
     align-items: center;
     margin: 10px 0;
 }
