@@ -82,26 +82,25 @@ const LegalBotPage = () => {
             <h1 className={styles.title}>Legal AI Assistant</h1>
             <div className={styles.card}>
                 <div className={styles.toggleOptions}>
-                    <label>
-                        <input 
-                            type="radio" 
-                            name="qaType" 
-                            value="general" 
-                            checked={qaType === "general"}
-                            onChange={() => changeType("general")} 
-                        /> 
-                        General QA
-                    </label>
-                    <label>
-                        <input 
-                            type="radio" 
-                            name="qaType" 
-                            value="document" 
-                            checked={qaType === "document"}
-                            onChange={() => changeType("document")} 
-                        /> 
-                        Document-Based QA
-                    </label>
+                    <input 
+                        type="radio" 
+                        id="general" 
+                        name="qaType" 
+                        value="general" 
+                        checked={qaType === "general"}
+                        onChange={() => changeType("general")} 
+                    />
+                    <label htmlFor="general">General QA</label>
+
+                    <input 
+                        type="radio" 
+                        id="document" 
+                        name="qaType" 
+                        value="document" 
+                        checked={qaType === "document"}
+                        onChange={() => changeType("document")} 
+                    />
+                    <label htmlFor="document">Document-Based QA</label>
                 </div>
 
                 <div className={styles.chatBox} ref={chatBoxRef}>
@@ -150,7 +149,7 @@ const LegalBotPage = () => {
                         disabled={loading}
                     />
                     <button onClick={sendMessage} disabled={loading}>
-                        {loading ? "Loading..." : "Send"}
+                        {loading ? "Send" : "Send"}
                     </button>
                 </div>
             </div>
