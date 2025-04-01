@@ -16,11 +16,11 @@ const Sidebar = () => {
             Analysis
           </div>
         </Link>
-        <Link to="/custom-draft" className={styles.link}>
+        {/* <Link to="/custom-draft" className={styles.link}>
           <div className={styles.listItem} title="Draft custom legal documents.">
             Custom Draft
           </div>
-        </Link>
+        </Link> */}
         <Link to="/compare-documents" className={styles.link}>
           <div className={styles.listItem} title="Get comparison between two legal documents.">
             Document Comparator
