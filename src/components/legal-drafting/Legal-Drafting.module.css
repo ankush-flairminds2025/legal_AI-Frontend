@@ -43,6 +43,7 @@
     /* background: #140606; */
     transition: box-shadow 0.3s;
     color: #000000;
+    border-color: black;
   }
   .listItem:hover {
     box-shadow: 0 10px 10px rgba(0, 0, 0, 0.2);
