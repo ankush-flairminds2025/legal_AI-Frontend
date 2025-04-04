@@ -41,6 +41,7 @@
     border-radius: 10px; 
     /* background: #140606; */
     transition: box-shadow 0.3s;
+    color: #000000;
   }
   .listItem:hover {
     /* box-shadow: 0 10px 10px rgba(255, 255, 255, 0.2); */
