@@ -51,7 +51,7 @@ body {
     transition: background 0.3s ease, color 0.3s ease;
     font-weight: bold;
     background: #ffffff;
-    color: #bbb;
+    color: #000000;
 }
 
 .toggleOptions input[type="radio"] {
@@ -97,10 +97,12 @@ body {
 
 .chatInput {
     display: flex;
-    padding: 12px;
+    /* padding: 12px; */
     background: #ffffff;
     border-radius: 15px;
     border: black;
+    /* background-color: #2d3748; */
+    color: black;
 }
 
 .chatInput input {
@@ -134,8 +136,9 @@ body {
     padding: 10px;
     text-align: center;
     font-size: 14px;
-    background: #222233;
-    border-top: 2px solid #333344;
+    background: #f2f0ef;
+    /* border-top: 2px solid #333344; */
+    border-radius: 10px;
 }
 
 .fileUpload input {
@@ -144,9 +147,22 @@ body {
 
 .fileUpload label {
     cursor: pointer;
-    color: #ffffff;
+    color: #000000;
+}
+.fileName{
+    color: black;
+}
+.uploadButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-right: 10px;
+    color: #000000;
 }
 
+.uploadButton:hover {
+    color: #000000;
+}
 
 .loader {
     display: flex;

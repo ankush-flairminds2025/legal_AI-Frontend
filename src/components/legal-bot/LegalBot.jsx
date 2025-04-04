@@ -10,12 +10,12 @@ const LegalBotPage = () => {
     const [input, setInput] = useState("");
     const [qaType, setQaType] = useState("general");
     const [loading, setLoading] = useState(false);
-    const [file, setFile] = useState(null); // State to store the selected file
+    const [file, setFile] = useState(null); 
     const [flag, setFlag] = useState(false);
-    const chatBoxRef = useRef(null); // Ref for the chat box
+    const chatBoxRef = useRef(null);
 
     const handleFileChange = (event) => {
-        setFile(event.target.files[0]); // Store the selected file
+        setFile(event.target.files[0]); 
     };
 
     const sendMessage = async () => {
@@ -30,7 +30,7 @@ const LegalBotPage = () => {
         formData.append("question", input);
         formData.append("with_file", flag);
         if (file) {
-            formData.append("file", file); // Include the file if available
+            formData.append("file", file);
         }
 
         try {
@@ -41,7 +41,6 @@ const LegalBotPage = () => {
             });
 
             const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
-
             setMessages([...newMessages, { text: botResponse, type: "bot" }]);
         } catch (error) {
             console.error("Error fetching response:", error);
@@ -60,13 +59,9 @@ const LegalBotPage = () => {
                 setMessages([
                     { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
                 ]);
-                if (type === "general") {
-                    setFlag(false);
-                } else {
-                    setFlag(true);
-                }
                 setQaType(type);
-                setFile(null); // Reset file on type change
+                setFlag(type === "document");
+                setFile(null);
             }
         }
     };
@@ -128,19 +123,23 @@ const LegalBotPage = () => {
                     )}
                 </div>
 
-                {qaType !== 'general' && (
-                    <div className={styles.fileUpload}>
-                        <label htmlFor="fileInput">📁 Upload Legal Document (Optional)</label>
-                        <input 
-                            type="file" 
-                            id="fileInput" 
-                            onChange={handleFileChange}
-                        />
-                        {file && <p>{file.name}</p>}
-                    </div>
-                )}
-
                 <div className={styles.chatInput}>
+                    {qaType === "document" && (
+                        <button 
+                            className={styles.uploadButton} 
+                            onClick={() => document.getElementById("hiddenFileInput").click()}
+                        >
+                            +
+                        </button>
+                    )}
+
+                    <input
+                        type="file"
+                        id="hiddenFileInput"
+                        style={{ display: "none" }}
+                        onChange={handleFileChange}
+                    />
+
                     <input
                         type="text"
                         value={input}
@@ -152,6 +151,7 @@ const LegalBotPage = () => {
                         {loading ? "Send" : "Send"}
                     </button>
                 </div>
+                {file && <div className={styles.fileName}>{file.name}</div>}
             </div>
         </div>
     );
