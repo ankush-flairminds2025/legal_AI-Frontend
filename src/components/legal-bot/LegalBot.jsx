@@ -123,7 +123,7 @@ const LegalBotPage = () => {
                     )}
                 </div>
 
-                <div className={styles.chatInput}>
+                <form className={styles.chatInput}>
                     {qaType === "document" && (
                         <button 
                             className={styles.uploadButton} 
@@ -151,7 +151,7 @@ const LegalBotPage = () => {
                     <button onClick={sendMessage} disabled={loading}>
                         {loading ? "Send" : "Send"}
                     </button>
-                </div>
+                </form>
                 {file && <div className={styles.fileName}>{file.name}</div>}
             </div>
         </div>
