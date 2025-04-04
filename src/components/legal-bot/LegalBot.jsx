@@ -138,6 +138,7 @@ const LegalBotPage = () => {
                         id="hiddenFileInput"
                         style={{ display: "none" }}
                         onChange={handleFileChange}
+                        onDoubleClick={handleFileChange} // Ensure double-click is handled
                     />
 
                     <input
