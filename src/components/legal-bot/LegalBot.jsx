@@ -126,6 +126,7 @@ const LegalBotPage = () => {
                 <form className={styles.chatInput}>
                     {qaType === "document" && (
                         <button 
+                            type="button"
                             className={styles.uploadButton} 
                             onClick={() => document.getElementById("hiddenFileInput").click()}
                         >
