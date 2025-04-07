@@ -20,7 +20,11 @@ const LegalBotPage = () => {
 
     const sendMessage = async () => {
         if (input.trim() === "") return;
-
+        
+        if (qaType === "document" && !file) {
+            setMessages([...messages, { text: "Please upload a file to start Document-Based QA.", type: "bot" }]);
+            return;
+        }
         const newMessages = [...messages, { text: input, type: "user" }];
         setMessages(newMessages);
         setInput("");
@@ -139,7 +143,7 @@ const LegalBotPage = () => {
                         id="hiddenFileInput"
                         style={{ display: "none" }}
                         onChange={handleFileChange}
-                        onDoubleClick={handleFileChange} // Ensure double-click is handled
+                        onDoubleClick={handleFileChange} 
                     />
 
                     <input
@@ -149,9 +153,15 @@ const LegalBotPage = () => {
                         placeholder="Ask your legal question..."
                         disabled={loading}
                     />
-                    <button onClick={sendMessage} disabled={loading}>
-                        {loading ? "Send" : "Send"}
-                    </button>
+                    <button 
+                        onClick={(e) => {
+                            e.preventDefault();
+                            sendMessage();
+                        }} 
+                        disabled={loading || (qaType === "document" && !file)}
+                    >
+                        Send
+                </button>
                 </form>
                 {file && <div className={styles.fileName}>{file.name}</div>}
             </div>
