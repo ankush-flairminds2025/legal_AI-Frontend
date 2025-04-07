@@ -4,7 +4,9 @@ import styles from "./Sidebar.module.css";
 const Sidebar = () => {
   return (
     <div className={styles.sidebar}>
-      <h2 className={styles.title}>Menu</h2>
+      {/* <h2 className={styles.title}>Menu</h2> */}
+      <br />
+      <img className = {styles.logo} src="src\components\sidebar\templates\Wadia Ghandy (1).png" alt="" />
       <div>
         <Link to="/legal-drafting" className={styles.link}>
           <div className={styles.listItem} title="Draft Real Estate legal documents.">

@@ -82,7 +82,7 @@ const LegalDrafting = () => {
         ))}
       </select>
       <Link to="/custom-draft" className={styles.link}>
-      <button className={styles.customButton} title="Draft custom legal documents.">+Custom</button>
+      <button className={styles.customButton} title="Draft custom legal documents.">+ Custom</button>
       </Link>
       {selectedDomain && (
         <div className={styles.listContainer}>

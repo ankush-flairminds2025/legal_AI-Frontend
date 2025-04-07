@@ -3,8 +3,14 @@
   height: 100vh;
   background-color: #2d3748;
   color: white;
-  padding: 1rem;
+  padding: 0 1rem;
   transition: all 0.3s ease-in-out; /* Smooth transition */
+}
+
+.logo{
+  height: 10%;
+  width: 30%;
+  margin-bottom: 20px;
 }
 
 .listItem {

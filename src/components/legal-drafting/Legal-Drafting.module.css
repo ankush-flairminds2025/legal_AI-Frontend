@@ -1,6 +1,6 @@
 /* Main container */
 .container {
-    text-align: left;
+    text-align: center;
     padding: 20px;
   }
   
@@ -18,7 +18,7 @@
   
   /* List container */
   .listContainer {
-    text-align: left;
+    text-align: center;
     margin-top: 20px;
   }
   
@@ -26,8 +26,9 @@
   .list {
     list-style: none;
     padding: 15;
-    margin: 0;
-    width: 50%;
+    margin: 0 auto;
+    width: 75%;
+    text-align: center;
   }
   
   /* Each list item */
@@ -41,9 +42,11 @@
     border-radius: 10px; 
     /* background: #140606; */
     transition: box-shadow 0.3s;
+    color: #000000;
+    border-color: black;
   }
   .listItem:hover {
-    /* box-shadow: 0 10px 10px rgba(255, 255, 255, 0.2); */
+    box-shadow: 0 10px 10px rgba(0, 0, 0, 0.2);
     background: #5ba6f6;
   }
 
@@ -163,6 +166,7 @@
     background-color: white;
     color: #000000;
     margin-left: 10px;
+    border: 2px solid #007bff;
   }
   .customButton:hover{
     color: #007bff;
