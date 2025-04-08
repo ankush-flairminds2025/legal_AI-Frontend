@@ -174,7 +174,18 @@ const CompareDocumentPage = () => {
                                     Impact Analysis
                                 </button>
                             </div>
-                            <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
+                            <button
+                                className={styles.closeButton}
+                                onClick={() => {
+                                    setShowPopup(false);
+                                    setPdfUrl(null);
+                                    setComparisonHtml("");
+                                    setImpactAnalysisData([]);
+                                    setActiveTab("comparison");
+                                }}
+                                >
+                                ✖
+                                </button>
                         </div>
 
                         <div className={styles.popupContent}>
