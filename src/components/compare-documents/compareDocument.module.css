@@ -143,8 +143,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 1.2rem;
-    font-weight: bold;
+    /* font-size: 1.2rem; */
+    /* font-weight: bold; */
     border-bottom: 1px solid #000000;
     padding-bottom: 10px;
     color: #000000;
@@ -233,13 +233,14 @@
       border: none;
       border-radius: 20px;
       cursor: pointer;
-      font-weight: bold;
       transition: background-color 0.3s;
+      color: black;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
     }
     
-    .tabButton:hover {
+    /* .tabButton:hover {
       background-color: #ddd;
-    }
+    } */
     
     .activeTab {
       background-color: #007bff;
