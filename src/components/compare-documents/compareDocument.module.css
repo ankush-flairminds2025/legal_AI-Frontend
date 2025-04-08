@@ -61,7 +61,7 @@
   } */
 
   .dropdownContainer, .buttonContainer {
-    width: 200px; /* Set the desired width */
+    width: 220px; /* Set the desired width */
     margin-top: 10px;
     display: flex;
     justify-content: center;
@@ -71,7 +71,7 @@
     color: white;
 }
   .bar{
-    width: 215px;
+    width: 220px;
   }
     select {
       width: 100%; 
@@ -186,4 +186,38 @@
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
+
+    .impactAnalysisButton{
+      color: #ffffff;
+      background-color: rgb(92, 62, 227);
+      text-align: right;
+      float: right;
+      border-radius: 100px;
+    }
     
+    .analysisList {
+      margin-top: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+  
+    .analysisItem {
+        background-color: #f9f9f9;
+        margin-bottom: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px;
+    }
+    
+    .analysisItem summary {
+        font-size: 16px;
+        cursor: pointer;
+        outline: none;
+    }
+    
+    .analysisDetails {
+        margin-top: 10px;
+        padding-left: 10px;
+        font-size: 14px;
+        color: #333;
+    }
