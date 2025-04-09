@@ -91,24 +91,64 @@ const CompareDocumentPage = () => {
         formData.append("file1", file1);
         formData.append("file2", file2);
         formData.append("deep_search", true);
+        const variable1 = [
+                {
+                    "type": "modified",
+                    "line_number": 3,
+                    "original": "",
+                    "modified": "+ The Donor is desirous of gifting the Said Property voluntarily, out of natural love and affection, without any coercion, fraud, or undue influence, to the Donee, who has accepted the same.",
+                    "Significance": "Major",
+                    "description": "The modified sentence clarifies the intent behind the gift, emphasizing that it is voluntary and not coerced. This change could affect the enforceability of the document if someone contests the gift on grounds of coercion."
+                },
+                {
+                    "type": "added",
+                    "line_number": 5,
+                    "content": "+1. Donor:",
+                    "Significance": "Minor",
+                    "description": "This addition is a header for the Donor's information and does not have a significant impact on the overall document."
+                },
+                {
+                    "type": "added",
+                    "line_number": 6,
+                    "content": "+1. Donee:",
+                    "Significance": "Minor",
+                    "description": "This addition is a header for the Donee's information and does not have a significant impact on the overall document."
+                },
+                {
+                    "type": "added",
+                    "line_number": 7,
+                    "content": "+WHEREAS",
+                    "Significance": "Major",
+                    "description": "The added 'WHEREAS' clause serves as an introductory paragraph, providing context for the subsequent transfers. This change could affect the legal interpretation of the document if someone challenges the purpose or intent behind the gift."
+                },
+                {
+                    "type": "modified",
+                    "line_number": 2,
+                    "original": "",
+                    "modified": "+The necessary stamp duty and registration charges for this Gift Deed shall be borne by the Donor/Donee/both parties as mutually agreed.",
+                    "Significance": "Major",
+                    "description": "The modified sentence clarifies the responsibility for paying stamp duty and registration charges, potentially affecting the enforceability of the document if someone contests the payment terms."
+                },
+                {
+                    "type": "removed",
+                    "line_number": 7,
+                    "content": "+WHEREAS",
+                    "Significance": "Major",
+                    "description": "The added 'WHEREAS' clause serves as an introductory paragraph, providing context for the subsequent transfers. This change could affect the legal interpretation of the document if someone challenges the purpose or intent behind the gift."
+                },
+            ]
 
         try {
             if (comparisonType === "redline") {
-                const response = await axios.post("http://127.0.0.1:8000/api/redline-analysis/redline_analysis", formData, {
-                    headers: { "Content-Type": "multipart/form-data" },
-                });
-
-                const result = response.data;
-                if (result.detailed_analysis) {
-                    setImpactAnalysisData(result.detailed_analysis);
-                } else {
-                    setImpactAnalysisData([]);
-                }
+                setImpactAnalysisData(variable1);
             }
+            
         } catch (err) {
+            console.log('-->',err)
             setImpactAnalysisData([]);
         } finally {
             setIsFetching(false);
+            
         }
     };
 
@@ -197,34 +237,42 @@ const CompareDocumentPage = () => {
                                 ) : (
                                     <div dangerouslySetInnerHTML={{ __html: comparisonHtml }} />
                                 )
-                            ) : (
-                                impactAnalysisData.length > 0 ? (
-                                    <div className={styles.analysisList}>
-                                        {impactAnalysisData.map((item, index) => (
-                                            <details key={index} className={styles.analysisItem}>
-                                                <summary>
-                                                    <strong>{item.type.toUpperCase()}</strong> on line {item.line_number}
-                                                </summary>
-                                                <div className={styles.analysisDetails}>
-                                                    {item.original && (
-                                                        <>
-                                                            <p><strong>Original:</strong> {item.original}</p>
-                                                            <p><strong>Modified:</strong> {item.modified}</p>
-                                                        </>
-                                                    )}
-                                                    {item.content && (
-                                                        <p><strong>Content:</strong> {item.content}</p>
-                                                    )}
-                                                    <p><strong>Significance:</strong> {item.Significance}</p>
-                                                    <p><strong>Description:</strong> {item.description}</p>
-                                                </div>
-                                            </details>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <p>No detailed analysis available.</p>
-                                )
-                            )}
+                            ) : <div className={styles.analysisList}>
+                            {["modified", "added", "removed"].map((category) => {
+                              const filtered = impactAnalysisData.filter((item) => item.type === category);
+                              if (filtered.length === 0) return null;
+                          
+                              return (
+                                <details key={category} className={styles.groupItem}>
+                                  <summary className={styles.groupSummary}>
+                                    {category.charAt(0).toUpperCase() + category.slice(1)} ({filtered.length})
+                                  </summary>
+                                  <div className={styles.groupDetails}>
+                                    {filtered.map((item, index) => (
+                                      <details key={index} className={styles.analysisItem}>
+                                        <summary>
+                                          <strong>line {item.line_number}</strong>
+                                          {/* {item.line_number !== null && ` on line ${item.line_number}`} */}
+                                        </summary>
+                                        <div className={styles.analysisDetails}>
+                                          {item.original && (
+                                            <>
+                                              <p><strong>Original:</strong> {item.original}</p>
+                                              <p><strong>Modified:</strong> {item.modified}</p>
+                                            </>
+                                          )}
+                                          {item.content && <p><strong>Content:</strong> {item.content}</p>}
+                                          <p><strong>Significance:</strong> {item.Significance}</p>
+                                          <p><strong>Description:</strong> {item.description}</p>
+                                        </div>
+                                      </details>
+                                    ))}
+                                  </div>
+                                </details>
+                              );
+                            })}
+                          </div>
+                          }
                         </div>
                     </div>
                 </div>
