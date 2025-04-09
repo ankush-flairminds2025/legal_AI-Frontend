@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@ark-ui/react": "^5.1.0",
+    "antd": "^5.24.6",
     "axios": "^1.8.3",
     "lucide-react": "^0.483.0",
     "react": "^19.0.0",

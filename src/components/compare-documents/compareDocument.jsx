@@ -3,6 +3,20 @@ import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
 import axios from "axios";
+import { Collapse } from "antd";
+
+const { Panel } = Collapse;
+
+const getSignificanceColor = (significance) => {
+    switch (significance?.toLowerCase()) {
+        case "major":
+            return "#e74c3c";
+        case "minor":
+            return "#2ecc71";
+        default:
+            return "#bdc3c7";
+    }
+};
 
 const CompareDocumentPage = () => {
     const [file1, setFile1] = useState(null);
@@ -61,7 +75,6 @@ const CompareDocumentPage = () => {
                     headers: { "Content-Type": "multipart/form-data" },
                     responseType: "blob",
                 });
-
                 const blob = new Blob([response.data], { type: "application/pdf" });
                 const url = URL.createObjectURL(blob);
                 setPdfUrl(url);
@@ -97,7 +110,6 @@ const CompareDocumentPage = () => {
                 const response = await axios.post("http://127.0.0.1:8000/api/redline-analysis/redline_analysis", formData, {
                     headers: { "Content-Type": "multipart/form-data" },
                 });
-
                 const result = response.data;
                 if (result.detailed_analysis) {
                     setImpactAnalysisData(result.detailed_analysis);
@@ -105,13 +117,10 @@ const CompareDocumentPage = () => {
                     setImpactAnalysisData([]);
                 }
             }
-            
         } catch (err) {
-            console.log('-->',err)
             setImpactAnalysisData([]);
         } finally {
             setIsFetching(false);
-            
         }
     };
 
@@ -186,9 +195,9 @@ const CompareDocumentPage = () => {
                                     setImpactAnalysisData([]);
                                     setActiveTab("comparison");
                                 }}
-                                >
+                            >
                                 ✖
-                                </button>
+                            </button>
                         </div>
 
                         <div className={styles.popupContent}>
@@ -200,48 +209,61 @@ const CompareDocumentPage = () => {
                                 ) : (
                                     <div dangerouslySetInnerHTML={{ __html: comparisonHtml }} />
                                 )
-                            ) : <div className={styles.analysisList}>
-                            {["modified", "added", "removed"].map((category) => {
-                              const filtered = impactAnalysisData.filter((item) => item.type === category);
-                              if (filtered.length === 0) return null;
-                          
-                              return (
-                                <details key={category} className={styles.groupItem}>
-                                  <summary className={styles.groupSummary}>
-                                    {category.charAt(0).toUpperCase() + category.slice(1)} ({filtered.length})
-                                  </summary>
-                                  <div className={styles.groupDetails}>
-                                    {filtered.map((item, index) => (
-                                      <details key={index} className={styles.analysisItem}>
-                                        <summary className={styles.analysisSummary}>
-                                            <strong>Line {item.line_number}</strong>
-                                            {/* {item.line_number !== null && ` on line ${item.line_number}`} */}
-                                            <span
-                                                className={`${styles.significanceIndicator} ${
-                                                item.Significance === "Major" ? styles.major : styles.minor
-                                                }`}
-                                                title={item.Significance}
-                                            ></span>
-                                        </summary>
-                                        <div className={styles.analysisDetails}>
-                                          {item.original && (
-                                            <>
-                                              <p><strong>Original:</strong> {item.original}</p>
-                                              <p><strong>Modified:</strong> {item.modified}</p>
-                                            </>
-                                          )}
-                                          {item.content && <p><strong>Content:</strong> {item.content}</p>}
-                                          <p><strong>Significance:</strong> {item.Significance}</p>
-                                          <p><strong>Description:</strong> {item.description}</p>
-                                        </div>
-                                      </details>
-                                    ))}
-                                  </div>
-                                </details>
-                              );
-                            })}
-                          </div>
-                          }
+                            ) : (
+                                <Collapse accordion className={styles.impactCollapse}>
+                                    {["modified", "added", "removed"].map((category) => {
+                                        const filtered = impactAnalysisData.filter((item) => item.type === category);
+                                        if (filtered.length === 0) return null;
+
+                                        const [groupOpen, setGroupOpen] = useState(false);
+                                        const toggleGroup = () => setGroupOpen((prev) => !prev);
+
+                                        return (
+                                            <div key={category} className={styles.groupItem}>
+                                                <div className={styles.groupSummary} onClick={toggleGroup}>
+                                                    {category.charAt(0).toUpperCase() + category.slice(1)} ({filtered.length})
+                                                </div>
+
+                                                {groupOpen && (
+                                                    <div className={styles.groupDetails}>
+                                                        {filtered.map((item, index) => {
+                                                            const [itemOpen, setItemOpen] = useState(false);
+                                                            return (
+                                                                <div key={index} className={styles.analysisItem}>
+                                                                    <div
+                                                                        className={styles.analysisSummary}
+                                                                        onClick={() => setItemOpen((prev) => !prev)}
+                                                                    >
+                                                                        <strong>Line {item.line_number}</strong>
+                                                                        <span
+                                                                            className={`${styles.significanceIndicator} ${item.Significance === "Major" ? styles.major : styles.minor}`}
+                                                                            title={item.Significance}
+                                                                        />
+                                                                    </div>
+                                                                    {itemOpen && (
+                                                                        <div className={styles.analysisDetails}>
+                                                                            {item.original && (
+                                                                                <>
+                                                                                    <p><strong>Original:</strong> {item.original}</p>
+                                                                                    <p><strong>Modified:</strong> {item.modified}</p>
+                                                                                </>
+                                                                            )}
+                                                                            {item.content && <p><strong>Content:</strong> {item.content}</p>}
+                                                                            <p><strong>Significance:</strong> {item.Significance}</p>
+                                                                            <p><strong>Description:</strong> {item.description}</p>
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+
+                                </Collapse>
+                            )}
                         </div>
                     </div>
                 </div>
