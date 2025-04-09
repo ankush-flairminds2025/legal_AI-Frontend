@@ -168,14 +168,18 @@ const CompareDocumentPage = () => {
                     <div className={styles.popup}>
                         <div className={styles.popupHeader}>
                             <div className={styles.tabButtons}>
-                                <button
+                                {comparisonType==='contextual' ? 
+                                    (<div>
+                                    <h2>Contextual comparison</h2>
+                                    </div>) : (<button
                                     onClick={() => setActiveTab("comparison")}
                                     disabled={isFetching}
                                     className={`${styles.tabButton} ${activeTab === "comparison" ? styles.activeTab : ""}`}
                                 >
                                     Comparison
-                                </button>
-                                <button
+                                </button>)
+                                }
+                                {comparisonType==='redline' && <button
                                     onClick={() => {
                                         setActiveTab("impact");
                                         if (impactAnalysisData.length === 0) {
@@ -185,7 +189,8 @@ const CompareDocumentPage = () => {
                                     className={`${styles.tabButton} ${activeTab === "impact" ? styles.activeTab : ""}`}
                                 >
                                     Impact Analysis
-                                </button>
+                                </button>}
+                                
                             </div>
                             <button
                                 className={styles.closeButton}
