@@ -61,7 +61,7 @@
   } */
 
   .dropdownContainer, .buttonContainer {
-    width: 200px; /* Set the desired width */
+    width: 220px; /* Set the desired width */
     margin-top: 10px;
     display: flex;
     justify-content: center;
@@ -71,7 +71,7 @@
     color: white;
 }
   .bar{
-    width: 215px;
+    width: 220px;
   }
     select {
       width: 100%; 
@@ -137,14 +137,15 @@
     padding: 20px;
     display: flex;
     flex-direction: column;
+    height: 60%;
   }
   
   .popupHeader {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 1.2rem;
-    font-weight: bold;
+    /* font-size: 1.2rem; */
+    /* font-weight: bold; */
     border-bottom: 1px solid #000000;
     padding-bottom: 10px;
     color: #000000;
@@ -185,5 +186,186 @@
     @keyframes spin {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
+    }
+
+    .impactAnalysisButton{
+      color: #ffffff;
+      background-color: rgb(92, 62, 227);
+      text-align: right;
+      float: right;
+      border-radius: 100px;
+    }
+    
+    .analysisList {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .analysisItem {
+      background-color: #f9f9f9;
+      border-radius: 12px;
+      padding: 15px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+      border: 1px solid #ddd;
+    }
+    
+    .analysisItem[open] {
+      background-color: #ffffff;
+      border-color: #bbb;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    
+    .analysisItem summary {
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-right: 10px;
+      transition: color 0.2s ease;
+    }
+    
+    .analysisItem summary:hover {
+      color: #007bff;
+    }
+    
+    .analysisItem summary::-webkit-details-marker {
+      display: none;
+    }
+    
+    /* Rotate indicator icon (optional) */
+    .analysisItem[open] summary::after {
+      content: "▲";
+      font-size: 12px;
+      margin-left: 10px;
+      transform: rotate(0deg);
+      transition: transform 0.2s ease;
+    }
+    
+    .analysisItem summary::after {
+      content: "▼";
+      font-size: 12px;
+      margin-left: 10px;
+      transition: transform 0.2s ease;
+    }
+    
+    .analysisDetails {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #333;
+    }    
+
+    .tabButtons {
+      display: flex;
+      border-radius: 10px;
+      /* border: 2px solid #007bff; */
+  }
+    
+    .tabButton {
+      padding: 8px 16px;
+      background-color: #eee;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      color: black;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* .tabButton:hover {
+      background-color: #ddd;
+    } */
+    
+    .activeTab {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .groupItem {
+      margin-bottom: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 0.5rem;
+      background: #f9f9f9;
+    }
+    
+    .groupSummary {
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    
+    .groupDetails {
+      padding-left: 1rem;
+      margin-top: 0.5rem;
+    }
+    
+    .analysisSummary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .significanceIndicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-left: 10px;
+      display: inline-block;
+    }
+    
+    .major {
+      background-color: #e74c3c; /* red */
+    }
+    
+    .minor {
+      background-color: #2ecc71; /* green */
+    }
+    
+    .impactCollapse {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    
+    .panelHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+      font-size: 15px;
+      padding-right: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .dotWrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .significanceDot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    
+    .significanceLabel {
+      font-size: 13px;
+      font-weight: 500;
+      color: #666;
+    }
+    
+    .analysisDetails p {
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #444;
     }
     

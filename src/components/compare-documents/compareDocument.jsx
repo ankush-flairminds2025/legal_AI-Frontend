@@ -1,18 +1,34 @@
 import styles from "./compareDocument.module.css";
-import React, { useCallback, useState, useEffect } from "react";
+import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
 import axios from "axios";
+import { Collapse } from "antd";
+
+const { Panel } = Collapse;
+
+const getSignificanceColor = (significance) => {
+    switch (significance?.toLowerCase()) {
+        case "major":
+            return "#e74c3c";
+        case "minor":
+            return "#2ecc71";
+        default:
+            return "#bdc3c7";
+    }
+};
 
 const CompareDocumentPage = () => {
     const [file1, setFile1] = useState(null);
     const [file2, setFile2] = useState(null);
     const [errorMessage, setErrorMessage] = useState("");
-    const [popupContent, setPopupContent] = useState("");
     const [showPopup, setShowPopup] = useState(false);
     const [isFetching, setIsFetching] = useState(false);
     const [comparisonType, setComparisonType] = useState("");
     const [pdfUrl, setPdfUrl] = useState(null);
+    const [comparisonHtml, setComparisonHtml] = useState("");
+    const [impactAnalysisData, setImpactAnalysisData] = useState([]);
+    const [activeTab, setActiveTab] = useState("comparison");
 
     const onDrop = useCallback((acceptedFiles, index) => {
         if (acceptedFiles.length !== 1) {
@@ -41,41 +57,71 @@ const CompareDocumentPage = () => {
 
     const comparator = async () => {
         if (!file1 || !file2 || comparisonType === "") {
-            setErrorMessage("Please upload two documents before comparing.");
+            setErrorMessage("Please upload two documents and select a comparison type.");
             return;
         }
+
         setShowPopup(true);
         setIsFetching(true);
-        setPopupContent("");
-        setPdfUrl(null);
+        setActiveTab("comparison");
 
         const formData = new FormData();
         formData.append("file1", file1);
         formData.append("file2", file2);
 
         try {
-            let response;
             if (comparisonType === "redline") {
-                response = await axios.post("http://127.0.0.1:8000/api/redline-analysis/redline_analysis", formData, {
+                const response = await axios.post("http://127.0.0.1:8000/api/redline-analysis/redline_analysis", formData, {
                     headers: { "Content-Type": "multipart/form-data" },
-                    responseType: "blob", // This ensures we receive a PDF as a Blob
+                    responseType: "blob",
                 });
-
                 const blob = new Blob([response.data], { type: "application/pdf" });
                 const url = URL.createObjectURL(blob);
                 setPdfUrl(url);
             } else if (comparisonType === "contextual") {
-                response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
+                const response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
                     headers: { "Content-Type": "multipart/form-data" },
                 });
-                setPopupContent(response.data);
+                setComparisonHtml(response.data);
             }
-            } catch (err) {
-                setPopupContent("Error fetching document comparison.");
-            } finally {
-                setIsFetching(false);
+        } catch (err) {
+            setComparisonHtml("Error fetching document comparison.");
+        } finally {
+            setIsFetching(false);
+        }
+    };
+
+    const impactAnalysisFunc = async () => {
+        if (!file1 || !file2 || comparisonType === "") {
+            setErrorMessage("Please upload two documents before analyzing.");
+            return;
+        }
+
+        setIsFetching(true);
+        setActiveTab("impact");
+
+        const formData = new FormData();
+        formData.append("file1", file1);
+        formData.append("file2", file2);
+        formData.append("deep_search", true);
+
+        try {
+            if (comparisonType === "redline") {
+                const response = await axios.post("http://127.0.0.1:8000/api/redline-analysis/redline_analysis", formData, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                });
+                const result = response.data;
+                if (result.detailed_analysis) {
+                    setImpactAnalysisData(result.detailed_analysis);
+                } else {
+                    setImpactAnalysisData([]);
+                }
             }
-                
+        } catch (err) {
+            setImpactAnalysisData([]);
+        } finally {
+            setIsFetching(false);
+        }
     };
 
     return (
@@ -90,7 +136,6 @@ const CompareDocumentPage = () => {
                         {file1 && <p className={styles.fileName}>{file1.name}</p>}
                     </div>
                 </div>
-
                 <div className={styles.dropzoneContainer}>
                     <div {...getRootProps2()} className={styles.dropzone}>
                         <input {...getInputProps2()} />
@@ -102,37 +147,112 @@ const CompareDocumentPage = () => {
             </div>
 
             {errorMessage && <p className={styles.error}>{errorMessage}</p>}
+
             <div className={styles.bar}>
-            <div className={styles.buttonContainer}>
-                <select onChange={(e) => setComparisonType(e.target.value)} value={comparisonType}>
-                    <option value="">Select Comparison Type</option>
-                    <option value="contextual">Contextual</option>
-                    <option value="redline">Redline</option>
-                </select>
+                <div className={styles.buttonContainer}>
+                    <select onChange={(e) => setComparisonType(e.target.value)} value={comparisonType}>
+                        <option value="">Select Comparison Type</option>
+                        <option value="contextual">Contextual</option>
+                        <option value="redline">Redline</option>
+                    </select>
+                </div>
+                <div className={styles.buttonContainer}>
+                    <button onClick={comparator} className={styles.compareButton} disabled={!file1 || !file2 || comparisonType === ""}>
+                        Compare
+                    </button>
+                </div>
             </div>
-            <div className={styles.buttonContainer}>
-                <button onClick={comparator} className={styles.compareButton} disabled={!file1 || !file2 || comparisonType === ""}>
-                    Compare
-                </button>
-            </div>
-            </div>
+
             {showPopup && (
                 <div className={styles.popupOverlay}>
                     <div className={styles.popup}>
                         <div className={styles.popupHeader}>
-                            <span>Comparison Result</span>
-                            <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
+                            <div className={styles.tabButtons}>
+                                <button
+                                    onClick={() => setActiveTab("comparison")}
+                                    className={`${styles.tabButton} ${activeTab === "comparison" ? styles.activeTab : ""}`}
+                                >
+                                    Comparison
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        setActiveTab("impact");
+                                        if (impactAnalysisData.length === 0) {
+                                            impactAnalysisFunc();
+                                        }
+                                    }}
+                                    className={`${styles.tabButton} ${activeTab === "impact" ? styles.activeTab : ""}`}
+                                >
+                                    Impact Analysis
+                                </button>
+                            </div>
+                            <button
+                                className={styles.closeButton}
+                                onClick={() => {
+                                    setShowPopup(false);
+                                    setPdfUrl(null);
+                                    setComparisonHtml("");
+                                    setImpactAnalysisData([]);
+                                    setActiveTab("comparison");
+                                }}
+                            >
+                                ✖
+                            </button>
                         </div>
+
                         <div className={styles.popupContent}>
-                            {(comparisonType === "redline" && isFetching) ? (
+                            {isFetching ? (
                                 <div className={styles.loader}></div>
+                            ) : activeTab === "comparison" ? (
+                                comparisonType === "redline" && pdfUrl ? (
+                                    <iframe src={pdfUrl} width="100%" height="500px" />
+                                ) : (
+                                    <div dangerouslySetInnerHTML={{ __html: comparisonHtml }} />
+                                )
                             ) : (
-                                pdfUrl && <iframe src={pdfUrl} width="100%" height="500px" />
-                            )}
-                            {(comparisonType === "contextual" && isFetching) ? (
-                                <div className={styles.loader}></div>
-                            ) : (
-                                <div dangerouslySetInnerHTML={{ __html: popupContent }} />
+                                <Collapse accordion className={styles.impactCollapse}>
+                                    {["modified", "added", "removed"].map((category) => {
+                                        const filtered = impactAnalysisData.filter((item) => item.type === category);
+                                        if (filtered.length === 0) return null;
+
+                                        return (
+                                            <Panel
+                                                header={
+                                                    <div className={styles.panelHeader}>
+                                                        <strong>{category.toUpperCase()}</strong>
+                                                        <span>Count: {filtered.length}</span>
+                                                    </div>
+                                                }
+                                                key={category}
+                                            >
+                                                {filtered.map((item, index) => (
+                                                    <div key={index} className={styles.analysisItem}>
+                                                        <div className={styles.analysisSummary}>
+                                                            <strong>Line {item.line_number ?? "N/A"}</strong>
+                                                            <span className={styles.dotWrapper}>
+                                                                <span
+                                                                    className={styles.significanceDot}
+                                                                    style={{ backgroundColor: getSignificanceColor(item.Significance) }}
+                                                                />
+                                                                <span className={styles.significanceLabel}>{item.Significance}</span>
+                                                            </span>
+                                                        </div>
+                                                        <div className={styles.analysisDetails}>
+                                                            {item.original && (
+                                                                <>
+                                                                    <p><strong>Original:</strong> {item.original}</p>
+                                                                    <p><strong>Modified:</strong> {item.modified}</p>
+                                                                </>
+                                                            )}
+                                                            {item.content && <p><strong>Content:</strong> {item.content}</p>}
+                                                            <p><strong>Description:</strong> {item.description}</p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </Panel>
+                                        );
+                                    })}
+                                </Collapse>
                             )}
                         </div>
                     </div>
