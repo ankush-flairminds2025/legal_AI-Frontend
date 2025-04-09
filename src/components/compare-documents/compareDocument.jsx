@@ -215,53 +215,43 @@ const CompareDocumentPage = () => {
                                         const filtered = impactAnalysisData.filter((item) => item.type === category);
                                         if (filtered.length === 0) return null;
 
-                                        const [groupOpen, setGroupOpen] = useState(false);
-                                        const toggleGroup = () => setGroupOpen((prev) => !prev);
-
                                         return (
-                                            <div key={category} className={styles.groupItem}>
-                                                <div className={styles.groupSummary} onClick={toggleGroup}>
-                                                    {category.charAt(0).toUpperCase() + category.slice(1)} ({filtered.length})
-                                                </div>
-
-                                                {groupOpen && (
-                                                    <div className={styles.groupDetails}>
-                                                        {filtered.map((item, index) => {
-                                                            const [itemOpen, setItemOpen] = useState(false);
-                                                            return (
-                                                                <div key={index} className={styles.analysisItem}>
-                                                                    <div
-                                                                        className={styles.analysisSummary}
-                                                                        onClick={() => setItemOpen((prev) => !prev)}
-                                                                    >
-                                                                        <strong>Line {item.line_number}</strong>
-                                                                        <span
-                                                                            className={`${styles.significanceIndicator} ${item.Significance === "Major" ? styles.major : styles.minor}`}
-                                                                            title={item.Significance}
-                                                                        />
-                                                                    </div>
-                                                                    {itemOpen && (
-                                                                        <div className={styles.analysisDetails}>
-                                                                            {item.original && (
-                                                                                <>
-                                                                                    <p><strong>Original:</strong> {item.original}</p>
-                                                                                    <p><strong>Modified:</strong> {item.modified}</p>
-                                                                                </>
-                                                                            )}
-                                                                            {item.content && <p><strong>Content:</strong> {item.content}</p>}
-                                                                            <p><strong>Significance:</strong> {item.Significance}</p>
-                                                                            <p><strong>Description:</strong> {item.description}</p>
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            );
-                                                        })}
+                                            <Panel
+                                                header={
+                                                    <div className={styles.panelHeader}>
+                                                        <strong>{category.toUpperCase()}</strong>
+                                                        <span>Count: {filtered.length}</span>
                                                     </div>
-                                                )}
-                                            </div>
+                                                }
+                                                key={category}
+                                            >
+                                                {filtered.map((item, index) => (
+                                                    <div key={index} className={styles.analysisItem}>
+                                                        <div className={styles.analysisSummary}>
+                                                            <strong>Line {item.line_number ?? "N/A"}</strong>
+                                                            <span className={styles.dotWrapper}>
+                                                                <span
+                                                                    className={styles.significanceDot}
+                                                                    style={{ backgroundColor: getSignificanceColor(item.Significance) }}
+                                                                />
+                                                                <span className={styles.significanceLabel}>{item.Significance}</span>
+                                                            </span>
+                                                        </div>
+                                                        <div className={styles.analysisDetails}>
+                                                            {item.original && (
+                                                                <>
+                                                                    <p><strong>Original:</strong> {item.original}</p>
+                                                                    <p><strong>Modified:</strong> {item.modified}</p>
+                                                                </>
+                                                            )}
+                                                            {item.content && <p><strong>Content:</strong> {item.content}</p>}
+                                                            <p><strong>Description:</strong> {item.description}</p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </Panel>
                                         );
                                     })}
-
                                 </Collapse>
                             )}
                         </div>
