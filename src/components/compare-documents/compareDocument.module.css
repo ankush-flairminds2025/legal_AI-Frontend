@@ -268,3 +268,24 @@
       margin-top: 0.5rem;
     }
     
+    .analysisSummary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .significanceIndicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-left: 10px;
+      display: inline-block;
+    }
+    
+    .major {
+      background-color: #e74c3c; /* red */
+    }
+    
+    .minor {
+      background-color: #2ecc71; /* green */
+    }

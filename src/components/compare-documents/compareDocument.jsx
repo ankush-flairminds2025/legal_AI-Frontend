@@ -213,9 +213,15 @@ const CompareDocumentPage = () => {
                                   <div className={styles.groupDetails}>
                                     {filtered.map((item, index) => (
                                       <details key={index} className={styles.analysisItem}>
-                                        <summary>
-                                          <strong>line {item.line_number}</strong>
-                                          {/* {item.line_number !== null && ` on line ${item.line_number}`} */}
+                                        <summary className={styles.analysisSummary}>
+                                            <strong>Line {item.line_number}</strong>
+                                            {/* {item.line_number !== null && ` on line ${item.line_number}`} */}
+                                            <span
+                                                className={`${styles.significanceIndicator} ${
+                                                item.Significance === "Major" ? styles.major : styles.minor
+                                                }`}
+                                                title={item.Significance}
+                                            ></span>
                                         </summary>
                                         <div className={styles.analysisDetails}>
                                           {item.original && (
