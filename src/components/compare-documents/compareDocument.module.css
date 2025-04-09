@@ -129,7 +129,7 @@
   
   .popup {
     background: white;
-    width: 60%;
+    width: 75%;
     max-height: 80vh;
     border: 2px solid black;
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
@@ -137,7 +137,7 @@
     padding: 20px;
     display: flex;
     flex-direction: column;
-    height: 60%;
+    height: 75%;
   }
   
   .popupHeader {
@@ -327,7 +327,7 @@
     .minor {
       background-color: #2ecc71; /* green */
     }
-    
+
     .impactCollapse {
       background: #fff;
       border-radius: 12px;
