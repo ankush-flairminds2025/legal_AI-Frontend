@@ -170,6 +170,7 @@ const CompareDocumentPage = () => {
                             <div className={styles.tabButtons}>
                                 <button
                                     onClick={() => setActiveTab("comparison")}
+                                    disabled={isFetching}
                                     className={`${styles.tabButton} ${activeTab === "comparison" ? styles.activeTab : ""}`}
                                 >
                                     Comparison
