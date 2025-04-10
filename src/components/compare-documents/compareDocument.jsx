@@ -180,6 +180,7 @@ const CompareDocumentPage = () => {
                                 </button>)
                                 }
                                 {comparisonType==='redline' && <button
+                                    disabled={isFetching}
                                     onClick={() => {
                                         setActiveTab("impact");
                                         if (impactAnalysisData.length === 0) {
