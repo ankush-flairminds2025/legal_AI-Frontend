@@ -1,19 +1,19 @@
 .navbar {
   height: 4rem;
   width: 100%;
-  background-color: #2d3748;
+  background-color: #1a202c;
   color: white;
   display: flex;
   align-items: center;
-  padding: 0 2rem;
   justify-content: flex-start;
-  flex-wrap: wrap;
+  padding: 0 2rem;
   position: fixed;
   top: 0;
   left: 0;
   z-index: 1000;
-  transition: all 0.3s ease-in-out;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   animation: slideDown 0.5s ease forwards;
+  gap: 2rem;
 }
 
 @keyframes slideDown {
@@ -28,9 +28,8 @@
 }
 
 .logo {
-  height: 2.5rem;
+  height: 2.2rem;
   width: auto;
-  padding: 10px;
 }
 
 .navLinks {
@@ -39,53 +38,63 @@
   align-items: center;
 }
 
-.listItem {
-  padding: 0.5rem 1rem;
-  border: 1px solid #2a1b64;
-  border-radius: 10px;
-  background-color: #ebebeb;
-  transition: background-color 0.3s ease-in-out;
-}
-
 .link {
   text-decoration: none;
-  color: #333;
+  color: white;
+  font-weight: 500;
+  font-size: 0.95rem;
+  position: relative;
 }
 
-.link:hover .listItem {
-  color: #007bff;
+.listItem {
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  background-color: transparent;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
+.link:hover .listItem,
 .listItem:hover {
+  /* background-color: rgba(255, 255, 255, 0.1); */
   cursor: pointer;
-  background-color: #ddd;
+    background: rgb(255, 255, 255);
+    color: black;
+
 }
 
 .active {
-  color: #007bff;
+  background-color: #ffffff;
+  color: #1a202c;
+  font-weight: 600;
 }
 
-/* Responsive - Collapse into hamburger if needed */
+/* Mobile styles */
 @media (max-width: 768px) {
+  .menuToggle {
+    display: block;
+    font-size: 1.6rem;
+    cursor: pointer;
+  }
+
   .navLinks {
     flex-direction: column;
+    align-items: flex-start;
+    background-color: #1a202c;
+    position: absolute;
+    top: 4rem;
+    left: 0;
     width: 100%;
-    background-color: #2d3748;
+    padding: 1rem 2rem;
     display: none;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
   }
 
   .navLinks.open {
     display: flex;
   }
-
-  .menuToggle {
-    display: block;
-    color: white;
-    font-size: 1.5rem;
-    cursor: pointer;
-  }
 }
 
 .menuToggle {
   display: none;
+  color: white;
 }

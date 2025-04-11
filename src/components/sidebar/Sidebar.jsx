@@ -9,7 +9,7 @@ const Sidebar = () => {
 
   const changeFeature = (feature) => {
     setSelectedFeature(feature);
-    setMenuOpen(false); // close mobile menu
+    setMenuOpen(false);
   };
 
   return (
