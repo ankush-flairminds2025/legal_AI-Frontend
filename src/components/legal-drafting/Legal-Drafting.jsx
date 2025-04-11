@@ -42,7 +42,7 @@ const LegalDrafting = () => {
     const file = new Blob([popupContent], { type: 'text/html' });
     element.href = URL.createObjectURL(file);
     element.download = selectedOption + ".html";
-    document.body.appendChild(element); // Required for this to work in FireFox
+    document.body.appendChild(element);
     element.click();
   };
 
@@ -74,36 +74,50 @@ const LegalDrafting = () => {
     <div className={styles.container}>
       <h1 className={styles.title}>Legal Drafting</h1>
 
-      <label htmlFor="domainDropdown" className={styles.dropdownLabel}></label>
-      <select id="domainDropdown" value={selectedDomain} onChange={handleDomainChange} className={styles.dropdown}>
-        <option value="" disabled>Select a Domain</option>
-        {categories.map((domain) => (
-          <option key={domain} value={domain}>{domain}</option>
-        ))}
-      </select>
-      <Link to="/custom-draft" className={styles.link}>
-      <button className={styles.customButton} title="Draft custom legal documents.">+Custom</button>
-      </Link>
-      {selectedDomain && (
-        <div className={styles.listContainer}>
-          <div className={styles.list}>
-            {options.map((option) => (
-              <li key={option} className={styles.listItem}>
-                <span>{option}</span>
-                <button className={`${styles.selectButton} ${selectedOption === option ? styles.selected : ""}`} onClick={() => handleSelect(option)}>Select</button>
-              </li>
+      <div className={styles.sharedWidthContainer}>
+        <div className={styles.dropdownRow}>
+          <select
+            id="domainDropdown"
+            value={selectedDomain}
+            onChange={handleDomainChange}
+            className={styles.dropdown}
+          >
+            <option value="" disabled>Select a Domain</option>
+            {categories.map((domain) => (
+              <option key={domain} value={domain}>{domain}</option>
             ))}
-          </div>
-          {selectedOption && <button className={styles.sendButton} onClick={openPopup}>Send</button>}
-        </div>
-      )}
+          </select>
 
-      {/* Popup */}
+          <Link to="/custom-draft" className={styles.link}>
+            <button className={styles.customButton} title="Draft custom legal documents.">+ Custom</button>
+          </Link>
+        </div>
+
+        {selectedDomain && (
+          <div className={styles.listContainer}>
+            <ul className={styles.list}>
+              {options.map((option) => (
+                <li key={option} className={styles.listItem}>
+                  <span>{option}</span>
+                  <button
+                    className={`${styles.selectButton} ${selectedOption === option ? styles.selected : ""}`}
+                    onClick={() => handleSelect(option)}
+                  >
+                    Select
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {selectedOption && <button className={styles.sendButton} onClick={openPopup}>Send</button>}
+          </div>
+        )}
+      </div>
+
       {showPopup && (
         <div className={styles.popupOverlay}>
           <div className={styles.popup}>
             <div className={styles.popupHeader}>
-              <span>{selectedDomain} {'--'} {selectedOption}</span>
+              <span>{selectedDomain} -- {selectedOption}</span>
               <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
             </div>
             <div className={styles.popupContent}>
