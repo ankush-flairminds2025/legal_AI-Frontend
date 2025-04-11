@@ -1,11 +1,15 @@
 .container {
-  text-align: center;
-  padding: 20px;
+  padding: 80px 20px 20px; /* Add top padding to push content below the navbar */
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
+
 
 /* Title styling (optional) */
 .title {
   margin-bottom: 20px;
+  text-align :center;
 }
 
 /* Shared width container */
