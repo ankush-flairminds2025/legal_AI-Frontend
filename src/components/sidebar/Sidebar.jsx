@@ -14,11 +14,16 @@ const Sidebar = () => {
 
   return (
     <div className={styles.navbar}>
-      <img
-        className={styles.logo}
-        src="src/components/sidebar/templates/Wadia Ghandy (1).png"
-        alt="Logo"
-      />
+      
+      <Link to="/" className={styles.link} onClick={() => changeFeature("")}>
+          <div>
+            <img
+              className={styles.logo}
+              src="src\components\sidebar\templates\FM.jpg"
+              alt="Logo"
+            />
+          </div>
+        </Link>
       <div className={styles.menuToggle} onClick={() => setMenuOpen(!menuOpen)}>
         <FaBars />
       </div>
