@@ -5,6 +5,7 @@ import LegalDrafting from "./components/legal-drafting/Legal-Drafting";
 import CustomDraftPage from "./components/custom-draft/customDraft";
 import CompareDocumentPage from "./components/compare-documents/compareDocument"
 import LegalBotPage from "./components/legal-bot/LegalBot";
+import HomePage from "./components/home/homePage";
 import "./App.css"; // Import global styles
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
         <Sidebar />
         <main className="content">
           <Routes>
+            <Route path="/" element={<HomePage />} />
             <Route path="/analysis" element={<SummaryPage />} />
             <Route path="/legal-drafting" element={<LegalDrafting />} />
             <Route path="/custom-draft" element={<CustomDraftPage  />} /> 
