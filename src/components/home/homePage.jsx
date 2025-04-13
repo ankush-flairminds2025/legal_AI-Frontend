@@ -1,5 +1,7 @@
 import { useState } from "react";
 import styles from "./homePage.module.css";
+import { Link } from "react-router-dom";
+
 
 const HomePage = () => {
   const [selectedFeature, setSelectedFeature] = useState("");
@@ -12,7 +14,9 @@ const HomePage = () => {
         <p>
           Analyze contracts, compare documents, and streamline your legal workflow with precision AI.
         </p>
-        <button className={styles.button}>Get Started</button>
+          <Link to="/legal-drafting" className={styles.link}>
+              <button className={styles.button} >Get Started</button>
+          </Link>
       </section>
 
       <section className={styles.features}>
