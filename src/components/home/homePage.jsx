@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styles from "./homePage.module.css";
 import { Link } from "react-router-dom";
+import { FaFileAlt, FaSearch, FaBalanceScale, FaRobot } from "react-icons/fa";
 
 
 const HomePage = () => {
@@ -21,28 +22,28 @@ const HomePage = () => {
 
       <section className={styles.features}>
         <div className={styles.featureCard}>
-          <h3>Legal Drafting</h3>
+          <h3><FaFileAlt /> Legal Drafting</h3>
           <p>
             Draft legally sound documents in seconds—powered by AI trained on real legal datasets. Just upload relevant documents, and let the system build airtight drafts for you.
           </p>
         </div>
 
         <div className={styles.featureCard}>
-          <h3>Document Analysis</h3>
+          <h3><FaSearch /> Document Analysis</h3>
           <p>
             Upload any legal document and receive an intelligent summary, inferred intent, and AI-generated legal commentary—cutting down hours of review to just minutes.
           </p>
         </div>
 
         <div className={styles.featureCard}>
-          <h3>Document Comparator</h3>
+          <h3><FaBalanceScale /> Document Comparator</h3>
           <p>
             Instantly compare versions with advanced redlining and contextual difference analysis—no more manual line-by-line reading.
           </p>
         </div>
 
         <div className={styles.featureCard}>
-          <h3>Legal Bot</h3>
+          <h3><FaRobot /> Legal Bot</h3>
           <p>
             Get instant answers to legal queries via your smart AI legal assistant. Trained on case law, contracts, and compliance language—it's like having a legal researcher on demand.
           </p>
