@@ -1,11 +1,15 @@
 /* Container styling */
 .container {
-    text-align: center;
-    padding: 20px;
-    display:flex;
-    flex-direction: column;
-    align-items: center;
-  }
+  padding: 80px 20px 20px; /* Add top padding to push content below the navbar */
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.title {
+  margin-bottom: 20px;
+  text-align :center;
+}
   
   /* Dropzone Styling */
   .dropzone {
@@ -15,6 +19,7 @@
     cursor: pointer;
     transition: background-color 0.3s ease-in-out;
     color: rgb(0, 0, 0);
+    text-align: center;
   }
   
   .dropzone.active {
@@ -70,8 +75,12 @@
     background-color: #f2f0ef;
     color: white;
 }
-  .bar{
+  .bar {
     width: 220px;
+    margin: 0 auto; /* center .bar horizontally in its parent */
+    display: flex;
+    flex-direction: column; /* stack children vertically */
+    align-items: center;     /* center items horizontally inside the column */
   }
     select {
       width: 100%; 
