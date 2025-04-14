@@ -1,8 +1,7 @@
 import { useState } from "react";
 import styles from "./homePage.module.css";
 import { Link } from "react-router-dom";
-import { FaFileAlt, FaSearch, FaBalanceScale, FaRobot } from "react-icons/fa";
-
+import { FaFileAlt, FaSearch, FaBalanceScale, FaRobot, FaGavel } from "react-icons/fa";
 
 const HomePage = () => {
   const [selectedFeature, setSelectedFeature] = useState("");
@@ -15,9 +14,9 @@ const HomePage = () => {
         <p>
           Analyze contracts, compare documents, and streamline your legal workflow with precision AI.
         </p>
-          <Link to="/legal-drafting" className={styles.link}>
-              <button className={styles.button} >Get Started</button>
-          </Link>
+        <Link to="/legal-drafting" className={styles.link}>
+          <button className={styles.button}>Get Started</button>
+        </Link>
       </section>
 
       <section className={styles.features}>
@@ -48,8 +47,14 @@ const HomePage = () => {
             Get instant answers to legal queries via your smart AI legal assistant. Trained on case law, contracts, and compliance language—it's like having a legal researcher on demand.
           </p>
         </div>
-      </section>
 
+        <div className={styles.featureCard}>
+          <h3><FaGavel /> Virtual Courtroom</h3>
+          <p>
+            Simulate courtroom arguments, receive AI feedback on your case presentation, and train for real-world litigation scenarios in a virtual, judgment-free environment.
+          </p>
+        </div>
+      </section>
     </div>
   );
 };
