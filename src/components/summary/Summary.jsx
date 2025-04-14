@@ -69,9 +69,9 @@ const SummaryPage = () => {
         </div>
 
         <div className={styles.buttons}>
-          <button onClick={() => handleAnalyze("summary")}>Summary</button>
-          <button onClick={() => handleAnalyze("intent")}>Intent</button>
-          <button onClick={() => handleAnalyze("legal_analysis")}>Legal Analysis</button>
+          <button className={styles.analysisButton} onClick={() => handleAnalyze("summary")}>Summary</button>
+          <button className={styles.analysisButton} onClick={() => handleAnalyze("intent")}>Intent</button>
+          <button className={styles.analysisButton} onClick={() => handleAnalyze("legal_analysis")}>Legal Analysis</button>
         </div>
       </div>
 
