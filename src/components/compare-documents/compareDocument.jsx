@@ -24,12 +24,14 @@ const CompareDocumentPage = () => {
     const [errorMessage, setErrorMessage] = useState("");
     const [showPopup, setShowPopup] = useState(false);
     const [isFetching, setIsFetching] = useState(false);
-    const [comparisonType, setComparisonType] = useState("");
+    // const [comparisonType, setComparisonType] = useState("");
     const [pdfUrl, setPdfUrl] = useState(null);
     const [comparisonHtml, setComparisonHtml] = useState("");
     const [impactAnalysisData, setImpactAnalysisData] = useState([]);
     const [activeTab, setActiveTab] = useState("comparison");
-
+    const params = new URLSearchParams(location.search);
+    const comparisonType = params.get("type");
+    
     const onDrop = useCallback((acceptedFiles, index) => {
         if (acceptedFiles.length !== 1) {
             setErrorMessage("Please upload exactly one file per section.");
@@ -149,13 +151,13 @@ const CompareDocumentPage = () => {
             {errorMessage && <p className={styles.error}>{errorMessage}</p>}
 
             <div className={styles.bar}>
-                <div className={styles.buttonContainer}>
+                {/* <div className={styles.buttonContainer}>
                     <select onChange={(e) => setComparisonType(e.target.value)} value={comparisonType}>
                         <option value="">Select Comparison Type</option>
                         <option value="contextual">Contextual</option>
                         <option value="redline">Redline</option>
                     </select>
-                </div>
+                </div> */}
                 <div className={styles.buttonContainer}>
                     <button onClick={comparator} className={styles.compareButton} disabled={!file1 || !file2 || comparisonType === ""}>
                         Compare

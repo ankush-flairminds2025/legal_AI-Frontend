@@ -13,6 +13,7 @@ const LegalBotPage = () => {
     const [file, setFile] = useState(null); 
     const [flag, setFlag] = useState(false);
     const chatBoxRef = useRef(null);
+    const [sessionId,setSessionId] = useState(null)
 
     const handleFileChange = (event) => {
         setFile(event.target.files[0]); 
@@ -33,6 +34,10 @@ const LegalBotPage = () => {
         const formData = new FormData();
         formData.append("question", input);
         formData.append("with_file", flag);
+        if (sessionId){
+            formData.append("session_id",sessionId)
+        }
+        
         if (file) {
             formData.append("file", file);
         }
@@ -45,6 +50,7 @@ const LegalBotPage = () => {
             });
 
             const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
+            setSessionId(response.data.session_id)
             setMessages([...newMessages, { text: botResponse, type: "bot" }]);
         } catch (error) {
             console.error("Error fetching response:", error);
