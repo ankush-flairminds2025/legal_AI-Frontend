@@ -72,7 +72,16 @@ const LegalDrafting = () => {
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>Legal Drafting</h1>
+      <div className={styles.hero}>
+        <h1>AI-Powered Legal Drafting</h1>
+        <p>Generate accurate legal documents in seconds. Choose a domain to get started.</p>
+      </div>
+
+      {/* {!selectedDomain && (
+        <div className={styles.placeholderIllustration}>
+          <img src="src\components\legal-drafting\assets\undraw_contract_upwc.svg" alt="Legal drafting" />
+        </div>
+      )} */}
 
       <div className={styles.sharedWidthContainer}>
         <div className={styles.dropdownRow}>
@@ -95,20 +104,26 @@ const LegalDrafting = () => {
 
         {selectedDomain && (
           <div className={styles.listContainer}>
-            <ul className={styles.list}>
-              {options.map((option) => (
-                <li key={option} className={styles.listItem}>
-                  <span>{option}</span>
-                  <button
-                    className={`${styles.selectButton} ${selectedOption === option ? styles.selected : ""}`}
-                    onClick={() => handleSelect(option)}
-                  >
-                    Select
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {selectedOption && <button className={styles.sendButton} onClick={openPopup}>Send</button>}
+            {options.length === 0 ? (
+              <p className={styles.emptyState}>No templates available for this domain.</p>
+            ) : (
+              <>
+                <ul className={styles.list}>
+                  {options.map((option) => (
+                    <li key={option} className={styles.listItem}>
+                      <span>{option}</span>
+                      <button
+                        className={`${styles.selectButton} ${selectedOption === option ? styles.selected : ""}`}
+                        onClick={() => handleSelect(option)}
+                      >
+                        Select
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {selectedOption && <button className={styles.sendButton} onClick={openPopup}>Send</button>}
+              </>
+            )}
           </div>
         )}
       </div>
@@ -121,8 +136,14 @@ const LegalDrafting = () => {
               <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
             </div>
             <div className={styles.popupContent}>
-              {isFetching ? <div className={styles.loader}></div> : <div dangerouslySetInnerHTML={{ __html: popupContent }} />}
-              <button className={styles.downloadButton} onClick={handleDownload}>Download</button>
+              {isFetching ? (
+                <div className={styles.loader}></div>
+              ) : (
+                <div dangerouslySetInnerHTML={{ __html: popupContent }} />
+              )}
+              {!isFetching && (
+                <button className={styles.downloadButton} onClick={handleDownload}>Download</button>
+              )}
             </div>
           </div>
         </div>
