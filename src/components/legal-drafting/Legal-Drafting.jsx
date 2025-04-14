@@ -111,7 +111,7 @@ const LegalDrafting = () => {
         <div className={styles.popupOverlay}>
           <div className={styles.popup}>
             <div className={styles.popupHeader}>
-              <span>{selectedDomain} -- {selectedOption}</span>
+              <span className={styles.popupTitle}>{selectedDomain.replace("_", " ").toUpperCase()} -- {selectedOption.replace("_", " ").toUpperCase()}</span>
               <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
             </div>
             <div className={styles.popupContent}>
