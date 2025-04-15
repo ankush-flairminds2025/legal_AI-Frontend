@@ -2,6 +2,8 @@ import styles from "./LegalBot.module.css";
 import axios from "axios";
 import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
+import { FaRegTrashAlt } from "react-icons/fa";
+
 
 const LegalBotPage = () => {
     const [messages, setMessages] = useState([
@@ -63,18 +65,55 @@ const LegalBotPage = () => {
     const changeType = async (type) => {
         if (loading) {
             alert("You have to wait for the answer to arrive before switching types");
-        } else {
-            const confirmChange = window.confirm("Changing type will remove all history. Do you want to proceed?");
-            if (confirmChange) {
-                setMessages([
-                    { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
-                ]);
-                setQaType(type);
-                setFlag(type === "document");
-                setFile(null);
+            return;
+        }
+    
+        const confirmChange = window.confirm("Changing type will remove all history. Do you want to proceed?");
+        if (!confirmChange) return;
+    
+        if (sessionId) {
+            try {
+                await clearHistory();
+            } catch (error) {
+                console.error("Error clearing history on type switch:", error);
+                alert("Could not clear previous session. Proceeding anyway.");
             }
         }
+    
+        // Clear frontend state
+        setMessages([
+            { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
+        ]);
+        setQaType(type);
+        setFlag(type === "document");
+        setFile(null);
+        setSessionId(null);
+        setInput("");
     };
+
+    const clearHistory = async () => {
+        if (!sessionId) return;
+
+        try {
+            await axios.delete("http://127.0.0.1:8000/api/clear-history/legal_bot/clear_history", {
+                data: {
+                    session_id: sessionId,
+                    with_file: flag,
+                },
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
+
+            setMessages([{ text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }]);
+            setFile(null);
+            setSessionId(null);
+            setInput("");
+        } catch (error) {
+            console.error("Error clearing history:", error);
+            alert("Could not clear history. Please try again.");
+        }
+    }
 
     useEffect(() => {
         if (chatBoxRef.current) {
@@ -86,6 +125,7 @@ const LegalBotPage = () => {
         <div className={styles.container}>
             <h1 className={styles.title}>Legal AI Assistant</h1>
             <div className={styles.card}>
+                
                 <div className={styles.toggleOptions}>
                     <input 
                         type="radio" 
@@ -107,6 +147,14 @@ const LegalBotPage = () => {
                     />
                     <label htmlFor="document">Document-Based QA</label>
                 </div>
+                    <div className={styles.actions}>
+                        <button 
+                            className={styles.clearButton}
+                             
+                            onClick={clearHistory}
+                        ><FaRegTrashAlt />                             
+                        </button>
+                    </div>
 
                 <div className={styles.chatBox} ref={chatBoxRef}>
                     {messages.map((msg, index) => (
