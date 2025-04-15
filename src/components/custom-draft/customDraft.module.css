@@ -298,3 +298,9 @@
 .submitButton:hover {
   background: green;
 }
+@media (max-width: 768px) {
+  .card {
+    padding: 2rem;
+    max-width: 95%;
+  }
+}

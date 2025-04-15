@@ -129,6 +129,7 @@ const CompareDocumentPage = () => {
     return (
         <div className={styles.container}>
             <h1 className={styles.title}>Legal Document Comparator</h1>
+            <p className={styles.subtitle}>Upload two documents to get contextual comparison or get a redline analysis</p>
             <div className={styles.uploadContainer}>
                 <div className={styles.dropzoneContainer}>
                     <div {...getRootProps1()} className={styles.dropzone}>
