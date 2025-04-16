@@ -44,6 +44,9 @@ const VirtualCourtroom = () => {
   const [mode, setMode] = useState(null); // 'entire' | 'custom'
   const [stageIndex, setStageIndex] = useState(0);
   const [userInput, setUserInput] = useState("");
+  const [uploadedFile, setUploadedFile] = useState(null);
+  const [courtType, setCourtType] = useState("");
+
   const [dialogue, setDialogue] = useState([
     { speaker: "Court", text: "The simulation begins. Your move, counselor." }
   ]);
@@ -91,7 +94,33 @@ const VirtualCourtroom = () => {
           Analyze contracts, compare documents, and streamline your legal workflow with precision AI.
         </p>
       </section>
+      <section className={styles.inputSection}>
+        <div className={styles.inputGroup}>
+          <label htmlFor="fileUpload">📁 Upload Document</label>
+          <input
+            type="file"
+            id="fileUpload"
+            accept=".pdf,.doc,.docx"
+            onChange={(e) => setUploadedFile(e.target.files[0])}
+          />
+        </div>
 
+        <div className={styles.inputGroup}>
+          <label htmlFor="courtType">🏛️ Select Court Type</label>
+          <select
+            id="courtType"
+            value={courtType}
+            onChange={(e) => setCourtType(e.target.value)}
+          >
+            <option value="" disabled>Select a court</option>
+            <option value="supreme">Supreme Court</option>
+            <option value="district">District Court</option>
+            <option value="appeals">Court of Appeals</option>
+            <option value="family">Family Court</option>
+            <option value="civil">Civil Court</option>
+          </select>
+        </div>
+      </section>
       <section className={styles.features}>
         <div className={styles.featureCard} onClick={() => handleFeatureClick('entire')}>
           <h3><FaGavel /> Entire Simulation</h3>

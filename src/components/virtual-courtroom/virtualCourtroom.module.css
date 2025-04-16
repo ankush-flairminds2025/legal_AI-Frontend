@@ -125,4 +125,30 @@
     border-radius: 8px;
     cursor: pointer;
   }
+
+  .inputSection {
+    margin: 20px auto;
+    padding: 20px;
+    background: #f9fbe7;
+    border-radius: 12px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.05);
+  }
   
+  .inputGroup {
+    margin-bottom: 16px;
+  }
+  
+  .inputGroup label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #1a237e;
+  }
+  
+  .inputGroup input,
+  .inputGroup select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
