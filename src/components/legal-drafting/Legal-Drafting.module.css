@@ -1,29 +1,44 @@
 .container {
+  padding: 80px 20px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.hero {
   text-align: center;
-  padding: 20px;
+  padding: 60px 20px;
+  animation: fadeInUp 1s ease;
 }
 
-/* Title styling (optional) */
-.title {
-  margin-bottom: 20px;
+.hero h1 {
+  font-size: 3.5rem;
+  color: #1a237e;
+  margin-bottom: 10px;
 }
 
-/* Shared width container */
+.hero p {
+  font-size: 1.2rem;
+  color: #555;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .sharedWidthContainer {
   width: 80%;
   margin: 0 auto;
 }
 
-/* New flex container for dropdown + button */
 .dropdownRow {
   display: flex;
   gap: 10px;
   align-items: center;
-  width: 100%;
   margin-bottom: 20px;
 }
 
-/* Dropdown */
 .dropdown {
   flex: 1;
   padding: 10px;
@@ -34,30 +49,28 @@
   color: black;
 }
 
-/* Custom button */
 .customButton {
   padding: 10px 15px;
   font-size: 16px;
   cursor: pointer;
   border-radius: 5px;
   background-color: white;
-  color: #000000;
+  color: #000;
   border: 2px solid #007bff;
-  transition: color 0.3s, border-color 0.3s;
+  transition: all 0.3s;
 }
 
 .customButton:hover {
   color: #007bff;
   border-color: #0056b3;
+  transform: scale(1.05);
 }
 
-/* List container */
 .listContainer {
   text-align: center;
   margin-top: 20px;
 }
 
-/* List */
 .list {
   list-style: none;
   padding: 0;
@@ -65,7 +78,6 @@
   width: 100%;
 }
 
-/* List item */
 .listItem {
   display: flex;
   justify-content: space-between;
@@ -74,61 +86,38 @@
   margin-bottom: 8px;
   border: 1px solid #ddd;
   border-radius: 10px;
-  transition: box-shadow 0.3s;
-  color: #000000;
+  transition: box-shadow 0.3s, transform 0.2s;
+  color: #000;
 }
 
 .listItem:hover {
-  box-shadow: 0 10px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.2);
   background: #5ba6f6;
   color: white;
+  transform: translateY(-5px);
 }
 
-/* Select button */
-.selectButton {
-  background: #007bff;
+.sendButton {
+  background: #28a745;
   color: white;
   border: none;
   padding: 8px 12px;
   font-size: 14px;
   cursor: pointer;
   border-radius: 5px;
-  transition: background 0.3s;
-}
-
-.selectButton:hover {
-  background: #0056b3;
-}
-
-.selectButton.selected {
-  background: #28a745;
-}
-
-/* Send button */
-.sendButton {
-  background: #28a745;
-  color: white;
-  border: none;
-  padding: 10px 15px;
-  font-size: 16px;
-  cursor: pointer;
-  border-radius: 5px;
-  margin-top: 20px;
-  transition: background 0.3s;
+  transition: all 0.3s;
 }
 
 .sendButton:hover {
   background: #218838;
+  transform: scale(1.05);
 }
 
 /* Popup */
 .popupOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -137,25 +126,29 @@
 
 .popup {
   background: white;
-  width: 60%;
-  max-height: 80vh;
-  border: 2px solid black;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 20px;
+  width: 80%;
+  max-height: 80vh;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
 .popupHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 1.2rem;
-  font-weight: bold;
-  border-bottom: 1px solid #000000;
+  border-bottom: 2px solid #e5e7eb;
   padding-bottom: 10px;
-  color: #000000;
+  margin-bottom: 10px;
+  color: #000;
+}
+
+.popupTitle {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #1e293b;
 }
 
 .closeButton {
@@ -167,7 +160,8 @@
 }
 
 .closeButton:hover {
-  color: darkred;
+  color: rgb(255, 255, 255);
+  background-color:red
 }
 
 .popupContent {
@@ -175,8 +169,8 @@
   overflow-y: auto;
   max-height: 60vh;
   padding: 10px;
-  color: black;
   text-align: left;
+  color: black;
 }
 
 .downloadButton {
@@ -188,13 +182,13 @@
   cursor: pointer;
   border-radius: 5px;
   margin-top: 10px;
+  transition: background 0.3s;
 }
 
 .downloadButton:hover {
   background: #0056b3;
 }
 
-/* Loader */
 .loader {
   border: 4px solid #f3f3f3;
   border-top: 4px solid #3498db;
@@ -208,4 +202,11 @@
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+.emptyState {
+  text-align: center;
+  font-style: italic;
+  color: #999;
+  margin-top: 20px;
 }

@@ -1,8 +1,26 @@
 /* Container styling */
 .container {
-    text-align: center;
-    padding: 20px;
-  }
+  padding: 80px 20px 20px; /* Add top padding to push content below the navbar */
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #1a237e;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #475569;
+  margin-top: 8px;
+  margin-bottom: 40px;
+}
+
   
   /* Card Styling */
   .card {
@@ -290,4 +308,10 @@
 
 .submitButton:hover {
   background: green;
+}
+@media (max-width: 768px) {
+  .card {
+    padding: 2rem;
+    max-width: 95%;
+  }
 }

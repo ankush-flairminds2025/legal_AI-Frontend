@@ -5,7 +5,11 @@
     text-align: center;
     height: 100vh;
 }
-
+ 
+  .title {
+    margin-bottom: 20px;
+    text-align :center;
+  }
 /* .card {
     padding: 4rem;
     border-radius: 12px;
@@ -28,6 +32,27 @@
     flex-direction: column;
     padding: 20px;
 }
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+    }
+
+    .clearButton {
+        background-color: #f2f0ef;
+        color: blue;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background 0.3s ease;
+    }
+
+    .clearButton:hover {
+        color: red;
+    }
+
 
 body {
     background: #1e1e2f;
@@ -98,6 +123,7 @@ body {
     background-color: #007bff;
     color: white;
     border-radius: 10px 10px 0 10px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
 }
 
 .botMessage {
@@ -106,6 +132,7 @@ body {
     background-color: #e0dddc;
     color: black;
     border-radius: 10px 10px 10px 0;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
 }
 
 .chatInput {

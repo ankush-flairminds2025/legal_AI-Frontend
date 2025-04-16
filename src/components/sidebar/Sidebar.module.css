@@ -1,83 +1,141 @@
-.sidebar {
-  width: 16rem; /* Default width for larger screens */
-  height: 100vh;
-  background-color: #2d3748;
+.navbar {
+  height: 4rem;
+  width: 100%;
+  background-color: #1a202c;
   color: white;
-  padding: 0 1rem;
-  transition: all 0.3s ease-in-out; /* Smooth transition */
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 2rem;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  animation: slideDown 0.5s ease forwards;
+  gap: 2rem;
 }
 
-.logo{
-  height: 10%;
-  width: 30%;
-  margin-bottom: 20px;
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
-.listItem {
-  margin-bottom: 10px;
-  padding: 10px;
-  border: 1px solid #2a1b64;
-  border-radius: 10px;
-  background-color: #ebebeb;
-  transition: background-color 0.3s ease-in-out; /* Smooth transition */
+.logo {
+  height: 2.2rem;
+  width: auto;
+}
+
+.navLinks {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
 .link {
   text-decoration: none;
-  color: #333;
-  display: block; /* Make the link fill the entire div */
+  color: white;
+  font-weight: 500;
+  font-size: 0.95rem;
+  position: relative;
 }
 
-.link:hover .listItem {
-  color: #007bff; /* Change text color on hover */
+.listItem {
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  background-color: transparent;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
+.link:hover .listItem,
 .listItem:hover {
-  cursor: pointer; /* Change cursor to pointer */
+  /* background-color: rgba(255, 255, 255, 0.1); */
+  cursor: pointer;
+    background: rgb(255, 255, 255);
+    color: black;
+
 }
 
 .active {
-  color: #007bff;
+  background-color: #ffffff;
+  color: #1a202c;
+  font-weight: 600;
 }
 
-/* Medium Screens (Tablets) */
-@media (max-width: 1024px) {
-  .sidebar {
-    width: 12rem; /* Reduce width for medium devices */
-  }
-}
-
-/* Small Screens (Phones) */
+/* Mobile styles */
 @media (max-width: 768px) {
-  .sidebar {
-    width: 4rem; /* Collapse sidebar */
-    padding: 0.5rem;
+  .menuToggle {
+    display: block;
+    font-size: 1.6rem;
+    cursor: pointer;
   }
 
-  .title {
-    display: none; /* Hide menu title */
+  .navLinks {
+    flex-direction: column;
+    align-items: flex-start;
+    background-color: #1a202c;
+    position: absolute;
+    top: 4rem;
+    left: 0;
+    width: 100%;
+    padding: 1rem 2rem;
+    display: none;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
   }
 
-  .listItem {
-    justify-content: center; /* Center icons */
-    padding: 5px; /* Adjust padding */
-    margin-bottom: 5px; /* Adjust margin */
-  }
-
-  .link {
-    font-size: 0; /* Hide text, only icons visible */
+  .navLinks.open {
+    display: flex;
   }
 }
 
-/* Very Small Screens (Mobile) */
-@media (max-width: 480px) {
-  .sidebar {
-    width: 0; /* Hide sidebar completely */
-    overflow: hidden;
-  }
+.menuToggle {
+  display: none;
+  color: white;
+}
+.dropdownContainer {
+  position: relative;
+  display: inline-block;
+  padding: 1px;
+}
 
-  .listItem {
-    padding: 5px; /* Adjust padding */
-    margin-bottom: 5px; /* Adjust margin */
+.dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: white;
+  color: black;
+  min-width: 160px;
+  box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+  z-index: 1;
+  border-radius: 0 0 8px 8px;
+  animation: fadeIn 0.3s ease-in-out;
+  min-width: 100%;
+  transition: all 0.2s ease;
+}
+
+.dropdownItem {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.dropdownItem:hover {
+  background-color: #f0f0f0;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

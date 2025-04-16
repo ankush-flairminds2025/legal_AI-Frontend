@@ -30,28 +30,10 @@ const LegalDrafting = () => {
   const handleDomainChange = (event) => {
     setSelectedDomain(event.target.value);
     setOptions(data[event.target.value] || []);
-    setSelectedOption(null);
   };
 
-  const handleSelect = (option) => {
+  const handleSend = async (option) => {
     setSelectedOption(option);
-  };
-
-  const handleDownload = () => {
-    const element = document.createElement("a");
-    const file = new Blob([popupContent], { type: 'text/html' });
-    element.href = URL.createObjectURL(file);
-    element.download = selectedOption + ".html";
-    document.body.appendChild(element);
-    element.click();
-  };
-
-  const openPopup = async () => {
-    if (!selectedDomain || !selectedOption) {
-      alert("Please select a domain and an option before sending.");
-      return;
-    }
-
     setShowPopup(true);
     setIsFetching(true);
     setPopupContent("");
@@ -59,7 +41,7 @@ const LegalDrafting = () => {
     try {
       const response = await axios.post(
         "http://127.0.0.1:8000/api/query-process/query",
-        { domain: selectedDomain, sub_domain: selectedOption, prompt: "This prompt will be ignored." }
+        { domain: selectedDomain, sub_domain: option, prompt: "This prompt will be ignored." }
       );
 
       setPopupContent(response.data);
@@ -70,9 +52,21 @@ const LegalDrafting = () => {
     }
   };
 
+  const handleDownload = () => {
+    const element = document.createElement("a");
+    const file = new Blob([popupContent], { type: 'text/html' });
+    element.href = URL.createObjectURL(file);
+    element.download = selectedDomain + ".html";
+    document.body.appendChild(element);
+    element.click();
+  };
+
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>Legal Drafting</h1>
+      <div className={styles.hero}>
+        <h1>AI-Powered Legal Drafting</h1>
+        <p>Generate accurate legal documents in seconds. Choose a domain to get started.</p>
+      </div>
 
       <div className={styles.sharedWidthContainer}>
         <div className={styles.dropdownRow}>
@@ -89,26 +83,26 @@ const LegalDrafting = () => {
           </select>
 
           <Link to="/custom-draft" className={styles.link}>
-            <button className={styles.customButton} title="Draft custom legal documents.">+ Custom</button>
+            <button className={styles.customButton}>+ Custom</button>
           </Link>
         </div>
 
         {selectedDomain && (
           <div className={styles.listContainer}>
-            <ul className={styles.list}>
-              {options.map((option) => (
-                <li key={option} className={styles.listItem}>
-                  <span>{option}</span>
-                  <button
-                    className={`${styles.selectButton} ${selectedOption === option ? styles.selected : ""}`}
-                    onClick={() => handleSelect(option)}
-                  >
-                    Select
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {selectedOption && <button className={styles.sendButton} onClick={openPopup}>Send</button>}
+            {options.length === 0 ? (
+              <p className={styles.emptyState}>No templates available for this domain.</p>
+            ) : (
+              <ul className={styles.list}>
+                {options.map((option) => (
+                  <li key={option} className={styles.listItem}>
+                    <span>{option}</span>
+                    <button className={styles.sendButton} onClick={() => handleSend(option)}>
+                      Send
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>
@@ -117,12 +111,18 @@ const LegalDrafting = () => {
         <div className={styles.popupOverlay}>
           <div className={styles.popup}>
             <div className={styles.popupHeader}>
-              <span>{selectedDomain} -- {selectedOption}</span>
+              <span className={styles.popupTitle}>{selectedDomain.replace("_", " ").toUpperCase()} -- {selectedOption.replace("_", " ").toUpperCase()}</span>
               <button className={styles.closeButton} onClick={() => setShowPopup(false)}>✖</button>
             </div>
             <div className={styles.popupContent}>
-              {isFetching ? <div className={styles.loader}></div> : <div dangerouslySetInnerHTML={{ __html: popupContent }} />}
-              <button className={styles.downloadButton} onClick={handleDownload}>Download</button>
+              {isFetching ? (
+                <div className={styles.loader}></div>
+              ) : (
+                <div dangerouslySetInnerHTML={{ __html: popupContent }} />
+              )}
+              {!isFetching && (
+                <button className={styles.downloadButton} onClick={handleDownload}>Download</button>
+              )}
             </div>
           </div>
         </div>
