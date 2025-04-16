@@ -27,7 +27,7 @@ const Sidebar = () => {
         <div>
           <img
             className={styles.logo}
-            src="src/components/sidebar/templates/FM.jpg"
+            src="/FM.jpg"
             alt="Logo"
           />
         </div>
