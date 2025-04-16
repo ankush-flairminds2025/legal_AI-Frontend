@@ -12,7 +12,7 @@ const HomePage = () => {
       <section className={styles.hero}>
         <h1>Empowering Legal Professionals with AI</h1>
         <p>
-          Analyze contracts, compare documents, and streamline your legal workflow with precision AI.
+          Analyze contracts, draft documents, compare documents, and streamline your legal workflow with precision AI.
         </p>
         <Link to="/legal-drafting" className={styles.link}>
           <button className={styles.button}>Get Started</button>
