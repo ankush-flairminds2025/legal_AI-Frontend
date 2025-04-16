@@ -4,20 +4,38 @@ import { FaFileAlt, FaSearch, FaBalanceScale, FaRobot, FaGavel } from "react-ico
 
 const stages = [
   {
-    prompt: "Make your opening statement as the plaintiff's attorney.",
-    response: "Defense: 'The plaintiff failed to meet contract conditions.'"
+      "speaker": "Adv. Rajan",
+      "designation": "Prosecution",
+      "speech": "My Lord, the prosecution submits that Mr. Arjun Kapoor has filed a civil suit against Mr. Rakesh Verma claiming illegal possession and trespass of residential flat no. 502."
   },
   {
-    prompt: "Present evidence from the contract.",
-    response: "Judge: 'Evidence accepted. Proceed to witness questioning.'"
+      "speaker": "Adv. Gupta",
+      "designation": "Defendant",
+      "speech": "Your Honour, I object to the allegations made by the plaintiff that my client has broken into the property and started residing there without legal documentation."
   },
   {
-    prompt: "Ask a question to the witness about the contract breach.",
-    response: "Witness: 'The defendant did not deliver the agreed services, causing a $50,000 loss.'"
+      "speaker": "Judge",
+      "speech": "I will allow this to proceed. Please present your evidence."
   },
   {
-    prompt: "Make your closing argument.",
-    response: "Judge: 'After review, the court rules for the plaintiff. $50,000 awarded.'"
+      "speaker": "Mr. Kiran Mehta",
+      "designation": "Witness",
+      "speech": "I saw Mr. Arjun Kapoor purchase the property through a registered sale deed and mutation entry in 2017."
+  },
+  {
+      "speaker": "Mr. Anil Rawal",
+      "designation": "Witness",
+      "speech": "I was present when Mr. Arjun Kapoor signed the original sale deed and mutation entry in 2017."
+  },
+  {
+      "speaker": "Adv. Shweta Kothari",
+      "designation": "Counsel for Plaintiff",
+      "speech": "My Lord, we have produced ample evidence to support our claim that Mr. Arjun Kapoor is the sole rightful owner of the said flat."
+  },
+  {
+      "speaker": "Adv. Gupta",
+      "designation": "Defendant",
+      "speech": "But my client has oral assurances and part payment made to his father, which was promised to him informally before his death."
   }
 ];
 
@@ -52,10 +70,7 @@ const VirtualCourtroom = () => {
     const nextDialogue = [
       ...dialogue,
       { speaker: "You", text: userInput },
-      ...currentStage.response.split(': ').map((text, idx) => ({
-        speaker: idx === 0 ? text : undefined,
-        text: idx === 1 ? text : undefined
-      })).filter(d => d.text)
+      { speaker: currentStage.speaker, text: currentStage.speech, designation: currentStage.designation }
     ];
 
     setDialogue(nextDialogue);
@@ -117,21 +132,26 @@ const VirtualCourtroom = () => {
                 <>
                   <p><strong>Court:</strong> The simulation begins. Your move, counselor.</p>
                   {stages.map((stage, i) => (
-                    <React.Fragment key={i}>
-                      <p><strong>You:</strong> {stage.prompt}</p>
-                      {stage.response.split(': ').map((text, idx) => (
-                        idx === 0
-                          ? <p key={`res-${i}-${idx}`}><strong>{text}:</strong> </p>
-                          : <p key={`res-${i}-${idx}`}>{text}</p>
-                      ))}
-                    </React.Fragment>
-                  ))}
+                      <p key={i}>
+                        <strong>
+                          {stage.speaker}
+                          {stage.designation ? ` (${stage.designation})` : ''}
+                          :
+                        </strong> {stage.speech}
+                      </p>
+                    ))}
                   <p><strong>Court:</strong> Simulation complete. Justice has been served!</p>
                 </>
               ) : (
                 <>
                   {dialogue.map((line, i) => (
-                    <p key={i}><strong>{line.speaker}:</strong> {line.text}</p>
+                    <p key={i}>
+                      <strong>
+                        {line.speaker}
+                        {line.designation ? ` (${line.designation})` : ''}
+                        :
+                      </strong> {line.text}
+                    </p>
                   ))}
                 </>
               )}
