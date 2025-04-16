@@ -110,6 +110,20 @@ const Sidebar = () => {
             Legal Bot
           </div>
         </Link>
+
+        <Link
+          to="/virtual-courtroom"
+          className={styles.link}
+          onClick={() => changeFeature("virtual_courtroom")}
+        >
+          <div
+            className={`${styles.listItem} ${
+              selectedFeature === "virtual_courtroom" ? styles.active : ""
+            }`}
+          >
+            Virtual Courtroom
+          </div>
+        </Link>
       </div>
     </div>
   );
