@@ -1,9 +1,10 @@
 import styles from "./compareDocument.module.css";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
 import axios from "axios";
 import { Collapse } from "antd";
+import { useLocation } from "react-router-dom";
 
 const { Panel } = Collapse;
 
@@ -29,8 +30,22 @@ const CompareDocumentPage = () => {
     const [comparisonHtml, setComparisonHtml] = useState("");
     const [impactAnalysisData, setImpactAnalysisData] = useState([]);
     const [activeTab, setActiveTab] = useState("comparison");
-    const params = new URLSearchParams(location.search);
-    const comparisonType = params.get("type");
+    const [comparisonType, setComparisonType] = useState('');
+    const location = useLocation();
+
+    useEffect(() => {
+        const stateType = location.state?.comparisonType;
+        if (stateType) {
+          setComparisonType(stateType);
+        } else {
+          // fallback to query param or default
+          const params = new URLSearchParams(window.location.search);
+          const typeFromUrl = params.get("type");
+          if (typeFromUrl) {
+            setComparisonType(typeFromUrl);
+          }
+        }
+      }, [location.state]);
     
     const onDrop = useCallback((acceptedFiles, index) => {
         if (acceptedFiles.length !== 1) {
@@ -128,7 +143,7 @@ const CompareDocumentPage = () => {
 
     return (
         <div className={styles.container}>
-            <h1 className={styles.title}>Legal Document Comparator</h1>
+            <h1 className={styles.title}>Legal Document Comparator - {comparisonType.toUpperCase()}</h1>
             <p className={styles.subtitle}>Upload two documents to get contextual comparison or get a redline analysis</p>
             <div className={styles.uploadContainer}>
                 <div className={styles.dropzoneContainer}>

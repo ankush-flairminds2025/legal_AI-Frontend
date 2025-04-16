@@ -18,7 +18,7 @@ const Sidebar = () => {
     setSelectedFeature("compare_documents");
     setMenuOpen(false);
     setShowDropdown(false);
-    navigate(`/compare-documents?type=${option}`);
+    navigate("/compare-documents", { state: { comparisonType: option } });
   };
 
   return (
