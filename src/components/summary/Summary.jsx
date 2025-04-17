@@ -54,8 +54,10 @@ const SummaryPage = () => {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Legal AI Document Assistant</h1>
-      <p className={styles.subtitle}>Upload a document and choose an analysis type</p>
+      <section className={styles.hero}>
+              <h1>Legal AI Document Assistant</h1>
+              <p>Upload a document and choose an analysis type.</p>
+      </section>
 
       <div className={styles.card}>
         <div
