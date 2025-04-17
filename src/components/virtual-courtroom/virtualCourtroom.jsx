@@ -19,8 +19,8 @@ const VirtualCourtroom = () => {
   ]);
 
   const handleFeatureClick = async (type) => {
-    if (!uploadedFile || !courtType) {
-      alert("Please upload a file and select the type of court.");
+    if (!uploadedFile || !courtType || !simulationType) {
+      alert("Please upload a case file, select the type of court & select the type of simulation");
       return;
     }
 
@@ -35,26 +35,42 @@ const VirtualCourtroom = () => {
     setTimeout(() => {
       simRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
-
+    setStages("")
     const formData = new FormData();
     formData.append("file", uploadedFile);
     formData.append("court", courtType);
 
-    try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/ai-proceedings/ai_proceedings",
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-      setStages(response.data.conversation || []);
-    } catch (error) {
-      alert("Error analyzing file. Please try again.");
-      console.error(error);
-    } finally {
-      setIsFetching(false);
+    if (simulationType==="entire"){
+        try {
+          const response = await axios.post(
+            "http://127.0.0.1:8000/api/ai-proceedings/ai_proceedings",
+            formData,
+            { headers: { "Content-Type": "multipart/form-data" } }
+          );
+          setStages(response.data.conversation || []);
+        } catch (error) {
+          alert("Error analyzing file. Please try again.");
+          console.error(error);
+        } finally {
+          setIsFetching(false);
+        }
+      }
+      else if (simulationType==="custom") {
+        try {
+          const response = await axios.post(
+            "http://127.0.0.1:8000/api/ai-proceedings/custom/ai_proceedings",
+            formData,
+            { headers: { "Content-Type": "multipart/form-data" } }
+          );
+          setStages(response.data.conversation || []);
+        } catch (error) {
+          alert("Error analyzing file. Please try again.");
+          console.error(error);
+        } finally {
+          setIsFetching(false);
+        }
+      }
     }
-
-  };
 
   const handleSubmit = () => {
     if (!userInput.trim()) {
