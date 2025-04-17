@@ -138,9 +138,11 @@ const CustomDraftPage = () => {
                 </div>
             )}
           {!showCompliancePopup &&  (
-            <>
-                <h1 className={styles.title}>Create your own custom legal document</h1>
-                <p className={styles.subtitle}>Just upload relevant document, and let the system build airtight drafts for you.</p>
+            <>  
+                <section className={styles.hero}>
+                        <h1>Create your own custom legal document</h1>
+                        <p>Just upload relevant document, and let the system build airtight drafts for you.</p>
+                </section>
                 <div className={styles.card}>
                 <h2 className={styles.formHeading}>Upload Template & Add Metadata</h2>
                   {/* Title Input */}
