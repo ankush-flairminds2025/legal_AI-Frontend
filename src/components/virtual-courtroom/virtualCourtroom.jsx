@@ -35,7 +35,7 @@ const VirtualCourtroom = () => {
     setTimeout(() => {
       simRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
-
+    setStages("")
     const formData = new FormData();
     formData.append("file", uploadedFile);
     formData.append("court", courtType);
