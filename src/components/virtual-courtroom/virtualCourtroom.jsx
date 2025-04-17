@@ -28,6 +28,13 @@ const VirtualCourtroom = () => {
     setStageIndex(0);
     setUserInput("");
     setIsFetching(true);
+    setDialogue([
+      { speaker: "Court", text: "The simulation begins. Your move, counselor." }
+    ]);
+
+    setTimeout(() => {
+      simRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
 
     const formData = new FormData();
     formData.append("file", uploadedFile);
@@ -47,13 +54,6 @@ const VirtualCourtroom = () => {
       setIsFetching(false);
     }
 
-    setDialogue([
-      { speaker: "Court", text: "The simulation begins. Your move, counselor." }
-    ]);
-
-    setTimeout(() => {
-      simRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
   };
 
   const handleSubmit = () => {
