@@ -19,8 +19,8 @@ const VirtualCourtroom = () => {
   ]);
 
   const handleFeatureClick = async (type) => {
-    if (!uploadedFile || !courtType) {
-      alert("Please upload a file and select the type of court.");
+    if (!uploadedFile || !courtType || !simulationType) {
+      alert("Please upload a case file, select the type of court & select the type of simulation");
       return;
     }
 
