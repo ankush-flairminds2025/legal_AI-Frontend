@@ -40,21 +40,37 @@ const VirtualCourtroom = () => {
     formData.append("file", uploadedFile);
     formData.append("court", courtType);
 
-    try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/ai-proceedings/ai_proceedings",
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-      setStages(response.data.conversation || []);
-    } catch (error) {
-      alert("Error analyzing file. Please try again.");
-      console.error(error);
-    } finally {
-      setIsFetching(false);
+    if (simulationType==="entire"){
+        try {
+          const response = await axios.post(
+            "http://127.0.0.1:8000/api/ai-proceedings/ai_proceedings",
+            formData,
+            { headers: { "Content-Type": "multipart/form-data" } }
+          );
+          setStages(response.data.conversation || []);
+        } catch (error) {
+          alert("Error analyzing file. Please try again.");
+          console.error(error);
+        } finally {
+          setIsFetching(false);
+        }
+      }
+      else if (simulationType==="custom") {
+        try {
+          const response = await axios.post(
+            "http://127.0.0.1:8000/api/ai-proceedings/custom/ai_proceedings",
+            formData,
+            { headers: { "Content-Type": "multipart/form-data" } }
+          );
+          setStages(response.data.conversation || []);
+        } catch (error) {
+          alert("Error analyzing file. Please try again.");
+          console.error(error);
+        } finally {
+          setIsFetching(false);
+        }
+      }
     }
-
-  };
 
   const handleSubmit = () => {
     if (!userInput.trim()) {
