@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './virtualCourtroom.module.css';
 import { FaRobot, FaGavel } from "react-icons/fa";
 import axios from "axios";
@@ -13,10 +13,11 @@ const VirtualCourtroom = () => {
   const [simulationType, setSimulationType] = useState("");
   const [stages, setStages] = useState([]);
   const [isFetching, setIsFetching] = useState(false);
-
+  const [sessionId, setSessionId] = useState(null);
   const [dialogue, setDialogue] = useState([
-    { speaker: "Court", text: "The simulation begins. Your move, counselor." }
+    // { speaker: "Court", text: "The simulation begins. Your move, counselor." }
   ]);
+  const [userTypedInput, setUserTypedInput] = useState("");
 
   const handleFeatureClick = async (type) => {
     if (!uploadedFile || !courtType) {
@@ -39,14 +40,27 @@ const VirtualCourtroom = () => {
     const formData = new FormData();
     formData.append("file", uploadedFile);
     formData.append("court", courtType);
+    formData.append("user_role", "prosecutor");
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/ai-proceedings/ai_proceedings",
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
-      );
-      setStages(response.data.conversation || []);
+      if(type === "entire") {
+        const response = await axios.post(
+          "http://127.0.0.1:8000/api/ai-proceedings/ai_proceedings",
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        );
+        setStages(response.data.conversation || []);
+      }else{
+        const response = await axios.post(
+          "http://127.0.0.1:8000/api/custom-ai-proceedings/start_custom_ai_proceedings",
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        )
+        setSessionId(response.data.session_id);
+        setDialogue(response.data.conversation)
+        console.log('-----58',response);
+      }
+
     } catch (error) {
       alert("Error analyzing file. Please try again.");
       console.error(error);
@@ -56,32 +70,58 @@ const VirtualCourtroom = () => {
 
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async() => {
     if (!userInput.trim()) {
       alert("Enter your statement to continue.");
       return;
     }
+    setUserTypedInput(userInput);
+    // const currentStage = stages[stageIndex];
+    // const nextDialogue = [
+    //   ...dialogue,
+    //   { speaker: "You", text: userInput },
+    //   {
+    //     speaker: currentStage.speaker,
+    //     text: currentStage.speech,
+    //     designation: currentStage.designation
+    //   }
+    // ];
+    const formData = new FormData();
+    formData.append("court", courtType);
+    formData.append("user_role", "prosecutor");
+    formData.append("message", userInput);
+    formData.append("session_id", sessionId);
 
-    const currentStage = stages[stageIndex];
-    const nextDialogue = [
-      ...dialogue,
-      { speaker: "You", text: userInput },
-      {
-        speaker: currentStage.speaker,
-        text: currentStage.speech,
-        designation: currentStage.designation
+    try {
+      
+        const response = await axios.post(
+          "http://127.0.0.1:8000/api/user-input-custom-ai/start_custom_ai_proceedings/input_custom_ai_proceedings" ,
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        )
+        console.log('-----101',response)
+        // setDialogue(prev => [...prev, { speaker: response.data.parsed_conversation[0].speaker, text: response.data.result.answer }]);
+        
+      } catch (error) {
+        alert("Error analyzing file. Please try again.");
+        console.error(error);
+      } finally {
+        setIsFetching(false);
       }
-    ];
-
-    setDialogue(nextDialogue);
-    setUserInput("");
-
-    if (stageIndex < stages.length - 1) {
-      setStageIndex(stageIndex + 1);
-    } else {
-      setDialogue(prev => [...prev, { speaker: "Court", text: "Simulation complete. Justice has been served!" }]);
-    }
+      
+      // setDialogue(nextDialogue);
+      // setUserInput("");
+      
+      if (stageIndex < stages.length - 1) {
+        setStageIndex(stageIndex + 1);
+      } else {
+        setDialogue(prev => [...prev, { speaker: "Court", text: "Simulation complete. Justice has been served!" }]);
+      }
+      setUserInput("");
   };
+  console.log('-----98', dialogue)
+
+  useEffect(() => {console.log('--125',userInput)},[userInput])
 
   return (
     <div className={styles.container}>
@@ -110,10 +150,15 @@ const VirtualCourtroom = () => {
           >
             <option value="" disabled>Select a court</option>
             <option value="supreme">Supreme Court</option>
+            <option value="high">High Court</option>
             <option value="district">District Court</option>
             <option value="appeals">Court of Appeals</option>
+            <option value="special">Special Court</option>
+            <option value="lok_adaalat">Lok Adaalat</option>
+            <option value="tribunal">Tribunal Court</option>
             <option value="family">Family Court</option>
             <option value="civil">Civil Court</option>
+            <option value="criminal">Criminal Court</option>
           </select>
         </div>
       </section>
@@ -170,18 +215,21 @@ const VirtualCourtroom = () => {
               </>
             ) : mode === "custom" ? (
               <>
-                {dialogue.map((line, i) => (
+                <p><strong>Court:</strong> The simulation begins. Your move, counselor.</p>
+                {dialogue.length > 0 && dialogue.map((line, i) => (
                   <p key={i}>
-                    <strong>{line.speaker}{line.designation ? ` (${line.designation})` : ''}:</strong> {line.text}
+                    <strong>{line.speaker}{line.designation ? ` (${line.designation})` : ''}:</strong> {line.speech}
                   </p>
-                ))}
+            ))}
+            {dialogue.length > 1 && 
+            <p><strong>Prosecution: </strong>{userTypedInput}</p>}
               </>
             ) : (
               <p>Waiting for simulation to start...</p>
             )}
           </div>
-
-          {mode === "custom" && stageIndex < stages.length && (
+            {console.log('-----203',dialogue)}
+          {mode === "custom" && (
             <div className={styles.userInput}>
               <textarea
                 value={userInput}
