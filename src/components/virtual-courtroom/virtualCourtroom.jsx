@@ -20,8 +20,8 @@ const VirtualCourtroom = () => {
   const [userTypedInput, setUserTypedInput] = useState("");
 
   const handleFeatureClick = async (type) => {
-    if (!uploadedFile || !courtType) {
-      alert("Please upload a file and select the type of court.");
+    if (!uploadedFile || !courtType || !simulationType) {
+      alert("Please upload a case file, select the type of court & select the type of simulation");
       return;
     }
 
@@ -36,7 +36,7 @@ const VirtualCourtroom = () => {
     setTimeout(() => {
       simRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
-
+    setStages("")
     const formData = new FormData();
     formData.append("file", uploadedFile);
     formData.append("court", courtType);
