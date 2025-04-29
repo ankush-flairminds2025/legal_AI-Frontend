@@ -40,7 +40,7 @@ const HomePage = () => {
         <div className={styles.featureCard}>
           <h3><FaBalanceScale /> Document Comparator</h3>
           <p>
-            Instantly compare versions with advanced redlining and contextual difference analysis—no more manual line-by-line reading.
+            Instantly compare versions with advanced redlining and contextual difference analysis—no more manual line-by-line reading. Get a legal comparison on each line difference.
           </p>
         </div>
       </Link>
