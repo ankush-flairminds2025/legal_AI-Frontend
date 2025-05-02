@@ -5,6 +5,7 @@ import { UploadCloud } from "lucide-react";
 import axios from "axios";
 import { Collapse } from "antd";
 import { useLocation } from "react-router-dom";
+import { redlineComparator,contextualComparator,impactAnalysis } from "../../services/api";
 
 const { Panel } = Collapse;
 
@@ -82,23 +83,14 @@ const CompareDocumentPage = () => {
         setIsFetching(true);
         setActiveTab("comparison");
 
-        const formData = new FormData();
-        formData.append("file1", file1);
-        formData.append("file2", file2);
-
         try {
             if (comparisonType === "redline") {
-                const response = await axios.post("http://127.0.0.1:8000/api/redline-analysis/redline_analysis", formData, {
-                    headers: { "Content-Type": "multipart/form-data" },
-                    responseType: "blob",
-                });
+                const response = await redlineComparator(file1,file2);
                 const blob = new Blob([response.data], { type: "application/pdf" });
                 const url = URL.createObjectURL(blob);
                 setPdfUrl(url);
             } else if (comparisonType === "contextual") {
-                const response = await axios.post("http://127.0.0.1:8000/api/compare-doc/compare_documents", formData, {
-                    headers: { "Content-Type": "multipart/form-data" },
-                });
+                const response = await contextualComparator(file1,file2);
                 setComparisonHtml(response.data);
             }
         } catch (err) {
@@ -117,16 +109,10 @@ const CompareDocumentPage = () => {
         setIsFetching(true);
         setActiveTab("impact");
 
-        const formData = new FormData();
-        formData.append("file1", file1);
-        formData.append("file2", file2);
-        formData.append("deep_search", true);
-
+        
         try {
             if (comparisonType === "redline") {
-                const response = await axios.post("http://127.0.0.1:8000/api/redline-analysis/redline_analysis", formData, {
-                    headers: { "Content-Type": "multipart/form-data" },
-                });
+                const response = await impactAnalysis(file1,file2);
                 const result = response.data;
                 if (result.detailed_analysis) {
                     setImpactAnalysisData(result.detailed_analysis);

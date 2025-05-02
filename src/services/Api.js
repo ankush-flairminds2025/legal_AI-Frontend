@@ -1,7 +1,7 @@
 import axios from 'axios';
 const ApiURL = 'http://127.0.0.1:8000/api/'
 
-
+// Legal Drafting 
 export const draftDocumentList =()=>{  
     axios.get("");  
     const response =  axios.get(`${ApiURL}legal-draft/draft_document/`,{withCredentials:true})
@@ -16,6 +16,7 @@ export const draftDocument = (selectedDomain,option) => {
       return response
 }
 
+// Analysis 
 export const analysis = (file,value) => {
     const formData = new FormData();
     formData.append("file", file);
@@ -29,7 +30,7 @@ export const analysis = (file,value) => {
       return response
 }
 
-
+// Legal Bot
 export const legalBot = (input,flag,sessionId,file) => {
     const formData = new FormData();
     formData.append("question", input);
@@ -61,4 +62,47 @@ export const clearHistoryAPI = (sessionId,flag) => {
             "Content-Type": "multipart/form-data",
         },
     });
+}
+
+// Document Comparator
+
+export const redlineComparator = (file1,file2) => {
+    const formData = new FormData();
+    formData.append("file1", file1);
+    formData.append("file2", file2);
+
+    const response =  axios.post(
+        `${ApiURL}redline-analysis/redline_analysis`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" },
+        responseType: "blob"}
+      );
+      return response
+}
+
+export const contextualComparator = (file1,file2) => {
+    const formData = new FormData();
+    formData.append("file1", file1);
+    formData.append("file2", file2);
+
+    const response =  axios.post(
+        `${ApiURL}compare-doc/compare_documents`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" }}
+      );
+      return response
+}
+
+export const impactAnalysis = (file1,file2) => {
+    const formData = new FormData();
+    formData.append("file1", file1);
+    formData.append("file2", file2);
+    formData.append("deep_search", true);
+
+    const response =  axios.post(
+        `${ApiURL}redline-analysis/redline_analysis`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" }}
+      );
+      return response
 }
