@@ -28,3 +28,37 @@ export const analysis = (file,value) => {
       );
       return response
 }
+
+
+export const legalBot = (input,flag,sessionId,file) => {
+    const formData = new FormData();
+    formData.append("question", input);
+    formData.append("with_file", flag);
+    if (sessionId){
+        formData.append("session_id",sessionId)
+    }
+    
+    if (file) {
+        formData.append("file", file);
+    }
+
+    const response =  axios.post(
+        `${ApiURL}legal-bot/legal_bot`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" },}
+      );
+      return response
+}
+
+export const clearHistoryAPI = (sessionId,flag) => {
+
+    axios.delete(`${ApiURL}clear-history/legal_bot/clear_history`, {
+        data: {
+            session_id: sessionId,
+            with_file: flag,
+        },
+        headers: {
+            "Content-Type": "multipart/form-data",
+        },
+    });
+}

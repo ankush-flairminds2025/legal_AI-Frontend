@@ -32,9 +32,9 @@ const SummaryPage = () => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("analysis_type", value);
+    // const formData = new FormData();
+    // formData.append("file", file);
+    // formData.append("analysis_type", value);
 
     setAnalysisType(value);
     setShowPopup(true);
