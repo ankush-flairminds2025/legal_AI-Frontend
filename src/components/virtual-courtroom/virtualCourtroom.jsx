@@ -16,7 +16,7 @@ const VirtualCourtroom = () => {
   const [sessionId, setSessionId] = useState(null);
   const [dialogue, setDialogue] = useState([]);
   const [userTypedInput, setUserTypedInput] = useState("");
-  const [conclude, setConclude] = useState("")
+  const [conclude, setConclude] = useState(true);
 
   const handleFeatureClick = async (type) => {
     if (!uploadedFile || !courtType || !simulationType) {
@@ -112,7 +112,7 @@ const VirtualCourtroom = () => {
 
     const formData = new FormData();
     formData.append("session_id", sessionId);
-  
+    
     try {
       const response = await axios.post(
         "http://127.0.0.1:8000/api/conclude-custom-ai-proceedings/conclude_custom_ai_proceedings",
@@ -128,6 +128,7 @@ const VirtualCourtroom = () => {
         { speaker: "You", designation: "User", speech: userInput },
         ...parsed
       ]);
+      setConclude(false);
     } catch (error) {
       alert("Error analyzing user input. Please try again.");
       console.error(error);
@@ -244,7 +245,7 @@ const VirtualCourtroom = () => {
             )}
           </div>
 
-          {mode === "custom" && (
+          {mode === "custom" && conclude && (
             <div className={styles.userInput}>
               <textarea
                 value={userInput}
