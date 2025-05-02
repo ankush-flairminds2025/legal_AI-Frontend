@@ -15,3 +15,16 @@ export const draftDocument = (selectedDomain,option) => {
       );
       return response
 }
+
+export const analysis = (file,value) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("analysis_type", value);
+
+    const response =  axios.post(
+        `${ApiURL}summary/summarize_file`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" },}
+      );
+      return response
+}
