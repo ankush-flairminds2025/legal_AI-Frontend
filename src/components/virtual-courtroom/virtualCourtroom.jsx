@@ -253,8 +253,9 @@ const VirtualCourtroom = () => {
                 rows="4"
                 placeholder={"Your next statement..."}
               />
-              <button onClick={concludeCourtroom} >Conclude</button>
+              
               <button className={styles.actionBtn} onClick={handleSubmit}>Submit</button>
+              <button className={styles.concludeButton} onClick={concludeCourtroom} >Conclude</button>
             </div>
           )}
         </section>
