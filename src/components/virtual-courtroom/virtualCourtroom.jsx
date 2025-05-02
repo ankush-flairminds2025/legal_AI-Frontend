@@ -16,6 +16,7 @@ const VirtualCourtroom = () => {
   const [sessionId, setSessionId] = useState(null);
   const [dialogue, setDialogue] = useState([]);
   const [userTypedInput, setUserTypedInput] = useState("");
+  const [conclude, setConclude] = useState("")
 
   const handleFeatureClick = async (type) => {
     if (!uploadedFile || !courtType || !simulationType) {
@@ -87,6 +88,34 @@ const VirtualCourtroom = () => {
     try {
       const response = await axios.post(
         "http://127.0.0.1:8000/api/user-input-custom-ai/start_custom_ai_proceedings/input_custom_ai_proceedings",
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+  
+      const parsed = response.data.parsed_conversation || [];
+  
+      // ✅ Append user message and AI response to existing dialogue
+      setDialogue(prev => [
+        ...prev,
+        { speaker: "You", designation: "User", speech: userInput },
+        ...parsed
+      ]);
+    } catch (error) {
+      alert("Error analyzing user input. Please try again.");
+      console.error(error);
+    } finally {
+      setIsFetching(false);
+      setUserInput("");
+    }
+  };
+  const concludeCourtroom = async () => {
+
+    const formData = new FormData();
+    formData.append("session_id", sessionId);
+  
+    try {
+      const response = await axios.post(
+        "http://127.0.0.1:8000/api/conclude-custom-ai-proceedings/conclude_custom_ai_proceedings",
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
@@ -223,6 +252,7 @@ const VirtualCourtroom = () => {
                 rows="4"
                 placeholder={"Your next statement..."}
               />
+              <button onClick={concludeCourtroom} >Conclude</button>
               <button className={styles.actionBtn} onClick={handleSubmit}>Submit</button>
             </div>
           )}
