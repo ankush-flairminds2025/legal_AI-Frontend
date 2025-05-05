@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import styles from "./Legal-Drafting.module.css";
 import { Link } from "react-router-dom";
+import { draftDocumentList,draftDocument } from "../../services/api";
 
 const LegalDrafting = () => {
   const [data, setData] = useState({});
@@ -16,7 +17,7 @@ const LegalDrafting = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get("http://127.0.0.1:8000/api/legal-draft/draft_document");
+        const response = await draftDocumentList();
         setData(response.data.response);
         setCategories(Object.keys(response.data.response));
       } catch (err) {
@@ -39,11 +40,7 @@ const LegalDrafting = () => {
     setPopupContent("");
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/query-process/query",
-        { domain: selectedDomain, sub_domain: option, prompt: "This prompt will be ignored." }
-      );
-
+      const response = await draftDocument(selectedDomain,option);
       setPopupContent(response.data);
     } catch (err) {
       setPopupContent("Error fetching document.");

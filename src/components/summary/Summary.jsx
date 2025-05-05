@@ -3,6 +3,7 @@ import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
 import axios from "axios";
 import styles from "./Summary.module.css";
+import { analysis } from "../../services/api";
 
 const SummaryPage = () => {
   const [file, setFile] = useState(null);
@@ -31,9 +32,9 @@ const SummaryPage = () => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("analysis_type", value);
+    // const formData = new FormData();
+    // formData.append("file", file);
+    // formData.append("analysis_type", value);
 
     setAnalysisType(value);
     setShowPopup(true);
@@ -41,9 +42,7 @@ const SummaryPage = () => {
     setResult("");
 
     try {
-      const response = await axios.post("http://127.0.0.1:8000/api/summary/summarize_file", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const response = await analysis(file,value);
       setResult(response.data);
     } catch (error) {
       setResult("Error analyzing file.");

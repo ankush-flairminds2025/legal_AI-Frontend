@@ -3,6 +3,7 @@ import axios from "axios";
 import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import { FaRegTrashAlt } from "react-icons/fa";
+import { clearHistoryAPI, legalBot } from "../../services/api";
 
 
 const LegalBotPage = () => {
@@ -33,23 +34,19 @@ const LegalBotPage = () => {
         setInput("");
         setLoading(true); 
 
-        const formData = new FormData();
-        formData.append("question", input);
-        formData.append("with_file", flag);
-        if (sessionId){
-            formData.append("session_id",sessionId)
-        }
+        // const formData = new FormData();
+        // formData.append("question", input);
+        // formData.append("with_file", flag);
+        // if (sessionId){
+        //     formData.append("session_id",sessionId)
+        // }
         
-        if (file) {
-            formData.append("file", file);
-        }
+        // if (file) {
+        //     formData.append("file", file);
+        // }
 
         try {
-            const response = await axios.post("http://127.0.0.1:8000/api/legal-bot/legal_bot", formData, {
-                headers: {
-                    "Content-Type": "multipart/form-data",
-                },
-            });
+            const response = await legalBot(input,flag,sessionId,file);
 
             const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
             setSessionId(response.data.session_id)
@@ -95,16 +92,8 @@ const LegalBotPage = () => {
         if (!sessionId) return;
 
         try {
-            await axios.delete("http://127.0.0.1:8000/api/clear-history/legal_bot/clear_history", {
-                data: {
-                    session_id: sessionId,
-                    with_file: flag,
-                },
-                headers: {
-                    "Content-Type": "multipart/form-data",
-                },
-            });
-
+            await clearHistoryAPI(sessionId,flag);
+            
             setMessages([{ text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }]);
             setFile(null);
             setSessionId(null);
