@@ -235,14 +235,20 @@ const LegalBotPage = () => {
                     )}
                 </div>
 
-                <form className={styles.chatInput}>
+                <form
+                    className={styles.chatInput}
+                    onSubmit={(e) => {
+                        e.preventDefault(); // Prevent default form submission
+                        sendMessage(); // Call sendMessage to handle the submission
+                    }}
+                    >
                     {qaType === "document" && (
-                        <button 
-                            type="button"
-                            className={styles.uploadButton} 
-                            onClick={() => document.getElementById("hiddenFileInput").click()}
+                        <button
+                        type="button"
+                        className={styles.uploadButton}
+                        onClick={() => document.getElementById("hiddenFileInput").click()}
                         >
-                            +
+                        +
                         </button>
                     )}
 
@@ -251,13 +257,22 @@ const LegalBotPage = () => {
                         id="hiddenFileInput"
                         style={{ display: "none" }}
                         onChange={handleFileChange}
-                        onDoubleClick={handleFileChange} 
+                        onDoubleClick={handleFileChange}
                     />
                     {!showFAQs && (
-  <button className="faqToggleBtn" onClick={() => setShowFAQs(true)}>
-    FAQs
-  </button>
-)}
+                        <button
+                            className={styles.faqToggleBtn}
+                            type="button"
+                            onClick={() => {
+                                setShowFAQs(true);
+                                if (chatBoxRef.current) {
+                                    chatBoxRef.current.scrollTop = 0; // Scroll to top
+                                }
+                            }}
+                        >
+                            FAQs
+                        </button>
+                    )}
                     <input
                         type="text"
                         value={input}
@@ -265,16 +280,13 @@ const LegalBotPage = () => {
                         placeholder="Ask your legal question..."
                         disabled={loading}
                     />
-                    <button 
-                        onClick={(e) => {
-                            e.preventDefault();
-                            sendMessage();
-                        }} 
+                    <button
+                        type="submit" // Use type="submit" to trigger form submission
                         disabled={loading || (qaType === "document" && !file)}
                     >
                         Send
-                </button>
-                </form>
+                    </button>
+                    </form>
                 {file && <div className={styles.fileName}>{file.name}</div>}
             </div>
         </div>
