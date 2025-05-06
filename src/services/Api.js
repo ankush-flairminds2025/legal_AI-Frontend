@@ -16,6 +16,36 @@ export const draftDocument = (selectedDomain,option) => {
       return response
 }
 
+// Custom Draft
+export const customDraftApi = (file,documentType,inputText,keyValues) => {
+    const formData = new FormData();
+        if (file) {
+          formData.append("sample_file", file);
+        }
+
+        formData.append("document_type", documentType);
+        if (inputText){
+          formData.append("input_text", inputText);
+        }
+        // Convert key-value pairs to JSON and append
+        const metadata = keyValues.reduce((acc, { key, value }) => {
+          if (key.trim() !== "" && value.trim() !== "") {
+            acc[key] = value;
+          }
+          return acc;
+        }, {});
+
+        formData.append("options", JSON.stringify(metadata));
+
+
+    const response =  axios.post(
+        `${ApiURL}custom-doc/generate_custom_draft`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" },}
+      );
+      return response
+}
+
 // Analysis 
 export const analysis = (file,value) => {
     const formData = new FormData();
