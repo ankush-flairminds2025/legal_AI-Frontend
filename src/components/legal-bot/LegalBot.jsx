@@ -136,9 +136,9 @@ const LegalBotPage = () => {
             "Can a contract be enforced if one party is a minor?",
             "How can I cancel or revoke a signed agreement legally?",
             "Can a WhatsApp message be considered a valid agreement?",
-            "Do I need to pay stamp duty for an MoU?",
-            "When should I use a power of attorney?",
-            "What’s the difference between a legal notice and a court notice?"
+            // "Do I need to pay stamp duty for an MoU?",
+            // "When should I use a power of attorney?",
+            // "What’s the difference between a legal notice and a court notice?"
         ],
         document: [
             "Is this document valid in State/Country?",
@@ -151,8 +151,8 @@ const LegalBotPage = () => {
             "Do I need a witness or notary for this?",
             "Can I customize the document for my jurisdiction/state?",
             "Can I get legal advice or help with filling out the document?",
-            "Is this document legally valid in [state/country]?",
-            "Is there a sample or preview of the document before download?"
+            // "Is this document legally valid in [state/country]?",
+            // "Is there a sample or preview of the document before download?"
         ]
     };
     
