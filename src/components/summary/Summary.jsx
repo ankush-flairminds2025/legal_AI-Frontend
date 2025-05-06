@@ -1,9 +1,9 @@
 import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
-import axios from "axios";
 import styles from "./Summary.module.css";
 import { analysis } from "../../services/api";
+import { Link, useNavigate } from "react-router-dom";
 
 const SummaryPage = () => {
   const [file, setFile] = useState(null);
@@ -73,6 +73,11 @@ const SummaryPage = () => {
           <button className={styles.analysisButton} onClick={() => handleAnalyze("summary")}>Summary</button>
           <button className={styles.analysisButton} onClick={() => handleAnalyze("intent")}>Intent</button>
           <button className={styles.analysisButton} onClick={() => handleAnalyze("legal_analysis")}>Legal Analysis</button>
+          <Link to="/legal-bot">
+          <button className={styles.redirectLegalBot}>
+            Go to Legal Bot →
+          </button>
+        </Link>
         </div>
       </div>
 
