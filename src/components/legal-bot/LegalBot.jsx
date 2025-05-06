@@ -18,6 +18,8 @@ const LegalBotPage = () => {
     const [sessionId,setSessionId] = useState(null);
     const [showFAQs, setShowFAQs] = useState(true);
     const [animateOut, setAnimateOut] = useState(false);
+    const [faqClicked, setFaqClicked] = useState(false);
+
 
 
     const handleFileChange = (event) => {
@@ -35,6 +37,7 @@ const LegalBotPage = () => {
         setMessages(newMessages);
         setInput("");
         setLoading(true); 
+        setFaqClicked(false);
         setShowFAQs(false);
         // const formData = new FormData();
         // formData.append("question", input);
@@ -108,12 +111,18 @@ const LegalBotPage = () => {
     
     const handleFAQClick = (question) => {
         setInput(question);
+        setFaqClicked(true);
         setAnimateOut(true);
         setTimeout(() => {
-          setShowFAQs(true);
-          setAnimateOut(false);
-        }, 5000); // match this with the animation duration
-      };
+            // Only show FAQs if no message has been sent in the meantime
+            if (faqClicked) {
+                setShowFAQs(true);
+            }
+            setAnimateOut(false);
+            setFaqClicked(false);
+        }, 5000);
+    };
+    
 
     const FAQS = {
         general: [
