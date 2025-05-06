@@ -65,7 +65,7 @@ const SummaryPage = () => {
         >
           <input {...getInputProps()} />
           <UploadCloud className={styles.icon} />
-          <p className={styles.dropText}>Drag & drop a document or click to upload</p>
+          <p className={styles.dropText}>Drag & drop a document or click to upload. Please upload a PDF, TXT, MD, or HTML file.</p>
           {file && <p className={styles.fileName}>{file.name}</p>}
         </div>
 
