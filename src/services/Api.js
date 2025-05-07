@@ -3,7 +3,6 @@ const ApiURL = 'http://127.0.0.1:8000/api/'
 
 // Legal Drafting 
 export const draftDocumentList =()=>{  
-    axios.get("");  
     const response =  axios.get(`${ApiURL}upload-drafts/list_drafts/`,{withCredentials:true})
     return response
 } 
@@ -14,6 +13,14 @@ export const draftDocument = (selectedDomain,option) => {
         { domain: selectedDomain, sub_domain: option, prompt: "This prompt will be ignored." }
       );
       return response
+}
+
+export const retrieveDraft = (selectedDomain,selectedOption) => {
+  const response =  axios.get(
+      `${ApiURL}upload-drafts/get_draft`,{
+      params: { "domain":selectedDomain, "file_name":selectedOption}}
+    );
+    return response
 }
 
 export const uploadDraft = (uploadedFile,uploadDomain,uploadFileName) => {

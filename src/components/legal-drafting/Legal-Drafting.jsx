@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
 import styles from "./Legal-Drafting.module.css";
 import { Link } from "react-router-dom";
-import { draftDocumentList,draftDocument } from "../../services/api";
+import { draftDocumentList, draftDocument,uploadDraft ,retrieveDraft} from "../../services/api";
 
 const LegalDrafting = () => {
   const [data, setData] = useState({});
@@ -13,6 +12,10 @@ const LegalDrafting = () => {
   const [showPopup, setShowPopup] = useState(false);
   const [popupContent, setPopupContent] = useState("");
   const [isFetching, setIsFetching] = useState(false);
+  const [uploadedFile, setUploadedFile] = useState(null);
+  const [uploadDomain, setUploadDomain] = useState("");
+  const [uploadFileName, setUploadFileName] = useState("");
+  const [showUploadPopup, setShowUploadPopup] = useState(false);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -40,7 +43,8 @@ const LegalDrafting = () => {
     setPopupContent("");
 
     try {
-      const response = await draftDocument(selectedDomain,option);
+      // const response = await draftDocument(selectedDomain,option);
+      const response = await retrieveDraft(selectedDomain,selectedOption)
       setPopupContent(response.data);
     } catch (err) {
       setPopupContent("Error fetching document.");
@@ -58,13 +62,42 @@ const LegalDrafting = () => {
     element.click();
   };
 
+  const handleFileChange = (event) => {
+    setUploadedFile(event.target.files[0]);
+  };
+
+  const handleUploadSubmit = async (event) => {
+    event.preventDefault();
+    if (!uploadedFile || !uploadDomain || !uploadFileName) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", uploadedFile);
+    formData.append("domain", uploadDomain);
+    formData.append("file_name", uploadFileName);
+
+    try {
+      await uploadDraft(uploadedFile,uploadDomain,uploadFileName);
+      alert("File uploaded successfully!");
+      setShowUploadPopup(false);
+    } catch (err) {
+      console.error("Error uploading file", err);
+      alert("Error uploading file.");
+    }
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.hero}>
         <h1>AI-Powered Legal Drafting</h1>
         <p>Generate accurate legal documents in seconds. Choose a domain to get started.</p>
+        <button className={styles.uploadButton} onClick={() => setShowUploadPopup(true)}>
+        Upload Draft
+      </button>
       </div>
-
+      
       <div className={styles.sharedWidthContainer}>
         <div className={styles.dropdownRow}>
           <select
@@ -103,6 +136,41 @@ const LegalDrafting = () => {
           </div>
         )}
       </div>
+
+      
+
+      {showUploadPopup && (
+        <div className={styles.popupOverlay}>
+          <div className={styles.popup}>
+            <div className={styles.popupHeader}>
+              <span className={styles.popupTitle}>Upload Draft</span>
+              <button className={styles.closeButton} onClick={() => setShowUploadPopup(false)}>✖</button>
+            </div>
+            <form className={styles.uploadForm} onSubmit={handleUploadSubmit}>
+              <input
+                type="file"
+                onChange={handleFileChange}
+                className={styles.fileInput}
+              />
+              <input
+                type="text"
+                placeholder="Domain Name"
+                value={uploadDomain}
+                onChange={(e) => setUploadDomain(e.target.value)}
+                className={styles.textInput}
+              />
+              <input
+                type="text"
+                placeholder="File Name"
+                value={uploadFileName}
+                onChange={(e) => setUploadFileName(e.target.value)}
+                className={styles.textInput}
+              />
+              <button type="submit" className={styles.uploadButton}>Upload</button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {showPopup && (
         <div className={styles.popupOverlay}>
