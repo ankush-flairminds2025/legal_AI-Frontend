@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import styles from "./Legal-Drafting.module.css";
 import { Link } from "react-router-dom";
-import { draftDocumentList, draftDocument,uploadDraft ,retrieveDraft} from "../../services/api";
+import { draftDocumentList,uploadDraft ,retrieveDraft} from "../../services/api";
 
 const LegalDrafting = () => {
   const [data, setData] = useState({});
@@ -84,10 +84,6 @@ const LegalDrafting = () => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("file", uploadedFile);
-    formData.append("domain", uploadDomain);
-    formData.append("file_name", uploadFileName);
 
     try {
       await uploadDraft(uploadedFile,uploadDomain,uploadFileName);
