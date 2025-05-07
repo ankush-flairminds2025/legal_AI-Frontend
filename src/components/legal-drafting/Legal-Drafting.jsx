@@ -3,7 +3,7 @@ import styles from "./Legal-Drafting.module.css";
 import { Link } from "react-router-dom";
 import { draftDocumentList, uploadDraft, retrieveDraft } from "../../services/api";
 import mammoth from "mammoth"; // For DOCX
-import * as XLSX from "xlsx"; // Corrected import for XLSX
+import * as XLSX from "xlsx"; // For XLSX
 import { Document, Page, pdfjs } from "react-pdf"; // For PDF
 import "react-pdf/dist/esm/Page/AnnotationLayer.css"; // Required for react-pdf
 
@@ -23,7 +23,7 @@ const LegalDrafting = () => {
   const [uploadDomain, setUploadDomain] = useState("");
   const [uploadFileName, setUploadFileName] = useState("");
   const [showUploadPopup, setShowUploadPopup] = useState(false);
-  const [fileBlob, setFileBlob] = useState(null); // Store Blob for download
+  const [fileBlob, setFileBlob] = useState(null); // Store Blob for preview/download
   const [fileType, setFileType] = useState(""); // Store file type for rendering
   const [numPages, setNumPages] = useState(null); // For PDF page count
 
@@ -46,7 +46,7 @@ const LegalDrafting = () => {
     setOptions(data[event.target.value] || []);
   };
 
-  const handleSend = async (option) => {
+  const handlePreview = async (option) => {
     setSelectedOption(option);
     setShowPopup(true);
     setIsFetching(true);
@@ -59,7 +59,7 @@ const LegalDrafting = () => {
       const contentType = response.headers["content-type"] || "application/octet-stream";
       const blob = new Blob([response.data], { type: contentType });
 
-      setFileBlob(blob); // Store Blob for download
+      setFileBlob(blob); // Store Blob for preview/download
       const fileExtension = option.split(".").pop().toLowerCase();
       setFileType(fileExtension);
 
@@ -102,8 +102,28 @@ const LegalDrafting = () => {
     }
   };
 
-  const handleDownload = () => {
-    if (fileBlob && selectedOption) {
+  const handleDownload = async (option = null) => {
+    if (option) {
+      // Download from list
+      try {
+        const response = await retrieveDraft(selectedDomain, option);
+        const contentType = response.headers["content-type"] || "application/octet-stream";
+        const blob = new Blob([response.data], { type: contentType });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = option;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error("Error downloading document", err);
+        alert("Error downloading document.");
+      }
+    } else if (fileBlob && selectedOption) {
+      // Download from popup
       const url = URL.createObjectURL(fileBlob);
       const link = document.createElement("a");
       link.href = url;
@@ -178,9 +198,18 @@ const LegalDrafting = () => {
                 {options.map((option) => (
                   <li key={option} className={styles.listItem}>
                     <span>{option}</span>
-                    <button className={styles.sendButton} onClick={() => handleSend(option)}>
-                      Send
-                    </button>
+                    <div>
+                      <button className={styles.sendButton} onClick={() => handlePreview(option)}>
+                        Preview
+                      </button>
+                      <button
+                        className={styles.downloadButton}
+                        onClick={() => handleDownload(option)}
+                        title="Download"
+                      >
+                        ⬇
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -264,7 +293,7 @@ const LegalDrafting = () => {
                 <p>Unable to display content.</p>
               )}
               {!isFetching && fileBlob && (
-                <button className={styles.downloadButton} onClick={handleDownload}>
+                <button className={styles.downloadButton} onClick={() => handleDownload()}>
                   Download
                 </button>
               )}

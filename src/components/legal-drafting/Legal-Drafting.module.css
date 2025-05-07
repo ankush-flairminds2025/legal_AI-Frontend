@@ -250,3 +250,18 @@
 .uploadButton:hover {
   background: #0056b3;
 }
+
+.downloadButton {
+  margin-left: 8px;
+  padding: 8px 12px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.downloadButton:hover {
+  background-color:  #0056b3;
+}
