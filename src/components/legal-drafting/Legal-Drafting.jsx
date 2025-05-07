@@ -43,7 +43,7 @@ const LegalDrafting = () => {
     setPopupContent("");
   
     try {
-      const response = await retrieveDraft(selectedDomain, option); // ✅ Use `option` here
+      const response = await retrieveDraft(selectedDomain, option);
       const blob = new Blob([response.data], {
         type: response.headers['content-type'] || 'text/plain',
       });
