@@ -7,7 +7,7 @@ import { clearHistoryAPI, legalBot } from "../../services/api";
 
 const LegalBotPage = () => {
     const [messages, setMessages] = useState([
-        { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
+        // { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
     ]);
     const [input, setInput] = useState("");
     const [qaType, setQaType] = useState("general");
@@ -84,7 +84,7 @@ const LegalBotPage = () => {
     
         // Clear frontend state
         setMessages([
-            { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
+            // { text: "Hello! I am your legal assistant. How can I help you?", type: "bot" }
         ]);
         setQaType(type);
         setFlag(type === "document");
