@@ -104,6 +104,7 @@
   border: none;
   padding: 8px 12px;
   font-size: 14px;
+  line-height: 1.5; /* Ensures consistent height */
   cursor: pointer;
   border-radius: 5px;
   transition: all 0.3s;
@@ -252,16 +253,19 @@
 }
 
 .downloadButton {
-  margin-left: 8px;
-  padding: 8px 12px;
-  background-color: #007bff;
+  background: #007bff;
   color: white;
   border: none;
-  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.5; /* Matches sendButton height */
   cursor: pointer;
-  font-size: 10px;
+  border-radius: 5px;
+  transition: all 0.3s;
+  margin-left: 10px;
 }
 
 .downloadButton:hover {
-  background-color:  #0056b3;
+  background: #0056b3;
+  transform: scale(1.05);
 }
