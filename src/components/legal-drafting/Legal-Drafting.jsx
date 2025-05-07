@@ -41,18 +41,29 @@ const LegalDrafting = () => {
     setShowPopup(true);
     setIsFetching(true);
     setPopupContent("");
-
+  
     try {
-      // const response = await draftDocument(selectedDomain,option);
-      const response = await retrieveDraft(selectedDomain,selectedOption)
-      setPopupContent(response.data);
+      const response = await retrieveDraft(selectedDomain, option); // ✅ Use `option` here
+      const blob = new Blob([response.data], {
+        type: response.headers['content-type'] || 'text/plain',
+      });
+  
+      const reader = new FileReader();
+      reader.onload = () => {
+        setPopupContent(reader.result);
+      };
+      reader.onerror = () => {
+        setPopupContent("Error reading the file.");
+      };
+      reader.readAsText(blob);
     } catch (err) {
+      console.error("Error fetching document", err);
       setPopupContent("Error fetching document.");
     } finally {
       setIsFetching(false);
     }
   };
-
+  
   const handleDownload = () => {
     const element = document.createElement("a");
     const file = new Blob([popupContent], { type: 'text/html' });

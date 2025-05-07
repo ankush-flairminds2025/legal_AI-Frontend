@@ -15,13 +15,14 @@ export const draftDocument = (selectedDomain,option) => {
       return response
 }
 
-export const retrieveDraft = (selectedDomain,selectedOption) => {
-  const response =  axios.get(
-      `${ApiURL}upload-drafts/get_draft`,{
-      params: { "domain":selectedDomain, "file_name":selectedOption}}
-    );
-    return response
-}
+export const retrieveDraft = (selectedDomain, selectedOption) => {
+  return axios.post(`${ApiURL}upload-drafts/get_draft`, 
+    { "domain":selectedDomain,
+      "file_name":selectedOption}, {
+    responseType: "blob"
+  });
+};
+
 
 export const uploadDraft = (uploadedFile,uploadDomain,uploadFileName) => {
   const formData = new FormData()
