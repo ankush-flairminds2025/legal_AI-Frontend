@@ -27,19 +27,19 @@ const LegalDrafting = () => {
   const [fileType, setFileType] = useState(""); // Store file type for rendering
   const [numPages, setNumPages] = useState(null); // For PDF page count
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await draftDocumentList();
-        setData(response.data.response);
-        setCategories(Object.keys(response.data.response));
-      } catch (err) {
-        console.error("Error fetching data", err);
-      }
-    };
+  const fetchCategories = async () => {
+    try {
+      const response = await draftDocumentList();
+      setData(response.data.response);
+      setCategories(Object.keys(response.data.response));
+    } catch (err) {
+      console.error("Error fetching data", err);
+    }
+  };
 
+  useEffect(() => {
     fetchCategories();
-  }, []);
+  }, [])
 
   const handleDomainChange = (event) => {
     setSelectedDomain(event.target.value);
@@ -148,8 +148,9 @@ const LegalDrafting = () => {
 
     try {
       await uploadDraft(uploadedFile, uploadDomain, uploadFileName);
-      alert("File uploaded successfully!");
+      // alert("File uploaded successfully!");
       setShowUploadPopup(false);
+      await fetchCategories();
     } catch (err) {
       console.error("Error uploading file", err);
       alert("Error uploading file.");
