@@ -3,7 +3,7 @@ const ApiURL = 'http://127.0.0.1:8000/api/'
 
 // Legal Drafting 
 export const draftDocumentList =()=>{  
-    const response =  axios.get(`${ApiURL}upload-drafts/list_drafts/`,{withCredentials:true})
+    const response =  axios.get(`${ApiURL}upload-drafts/list_drafts/`)
     return response
 } 
   
