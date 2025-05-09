@@ -5,7 +5,7 @@ import { UploadCloud } from "lucide-react";
 import axios from "axios";
 import { Collapse } from "antd";
 import { useLocation } from "react-router-dom";
-import { redlineComparator,contextualComparator,impactAnalysis } from "/src/services/api";
+import { redlineComparator,contextualComparator,impactAnalysis } from "../../services/api";
 
 const { Panel } = Collapse;
 
