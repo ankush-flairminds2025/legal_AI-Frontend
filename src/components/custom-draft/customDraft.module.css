@@ -7,7 +7,7 @@
 }
 .hero {
   text-align: center;
-  padding: 60px 20px;
+  padding: 30px 20px;
   animation: fadeInUp 1s ease-out;
 }
 
@@ -220,16 +220,40 @@
   /* Textarea Styling */
   .formTextarea {
     width: 100%;
+    max-width: 100%;
     padding: 10px;
     border: 1px solid #ccc;
     border-radius: 6px;
     font-size: 1rem;
     transition: border 0.2s;
-    background-color: white; /* Set background to white */
+    background-color: white;
     color: black;
+    box-sizing: border-box;
+    resize: vertical;
+  }
+
+  .formTextarea:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+  }
+
+  .inputTextarea {
+    width: 100%;
+    max-width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border 0.2s;
+    background-color: white;
+    color: black;
+    box-sizing: border-box;
+    resize: vertical; 
+    margin-top: 10px;
   }
   
-  .form-textarea:focus {
+  .inputTextarea:focus {
     border-color: #007bff;
     outline: none;
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);

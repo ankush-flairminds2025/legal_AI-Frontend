@@ -2,8 +2,8 @@ import styles from "./customDraft.module.css";
 import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
-import axios from "axios";
 import { Link } from "react-router-dom";
+import { customDraftApi } from "../../services/Api";
 
 
 const CustomDraftPage = () => {
@@ -14,6 +14,8 @@ const CustomDraftPage = () => {
     const [isFetching, setIsFetching] = useState(false);
     const [keyValues, setKeyValues] = useState([{ key: "", value: "" }]);
     const [showCompliancePopup, setShowCompliancePopup] = useState(true);
+    const [inputText, setInputText] = useState("")
+
     const onDrop = useCallback((acceptedFiles) => {
       if (acceptedFiles.length) {
         setFile(acceptedFiles[0]);
@@ -29,38 +31,12 @@ const CustomDraftPage = () => {
     // Handle file, text, and metadata submission
     const handleCustomGeneration = async () => {
       if (documentType.trim() !== "") {
-        const formData = new FormData();
-        if (file) {
-          formData.append("sample_file", file);
-        }
-
-        formData.append("document_type", documentType);
-
-        // Convert key-value pairs to JSON and append
-        const metadata = keyValues.reduce((acc, { key, value }) => {
-          if (key.trim() !== "" && value.trim() !== "") {
-            acc[key] = value;
-          }
-          return acc;
-        }, {});
-
-        formData.append("options", JSON.stringify(metadata));
-
         setShowPopup(true);
         setIsFetching(true);
         setResult("");
 
         try {
-          const response = await axios.post(
-            "http://127.0.0.1:8000/api/custom-doc/generate_custom_draft",
-            formData,
-            {
-              headers: {
-                "Content-Type": "multipart/form-data",
-              },
-            }
-          );
-
+          const response = await customDraftApi(file,documentType,inputText,keyValues);
           setResult(response.data);
         } catch (error) {
           setResult("Error analyzing file.");
@@ -164,6 +140,13 @@ const CustomDraftPage = () => {
                 <p>Drag & drop a document here, or click to select</p>
                 {file && <p className={styles.fileName}>{file.name}</p>}
               </div>
+
+              <textarea
+                  className={styles.inputTextarea}
+                  placeholder="Enter text to let AI know what you want..."
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+              ></textarea>
 
               {/* Key-Value Pairs */}
               <div className={styles.keyValueSection}>

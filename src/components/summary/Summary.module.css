@@ -121,6 +121,26 @@
 .analysisButton:hover {
   background-color: #2563eb;
 }
+.redirectLegalBot {
+  padding: 12px 24px;
+  font-size: 1rem;
+  border: 2px solid #3b82f6;
+  border-radius: 8px;
+  background-color: white;
+  color: #3b82f6;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 160px;
+  margin-left: 12px; /* Optional spacing from analysis buttons */
+}
+
+.redirectLegalBot:hover {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: white
+}
+
 
 /* Popup */
 .popupOverlay {

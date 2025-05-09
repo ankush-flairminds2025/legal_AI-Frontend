@@ -3,8 +3,7 @@ const ApiURL = 'http://127.0.0.1:8000/api/'
 
 // Legal Drafting 
 export const draftDocumentList =()=>{  
-    axios.get("");  
-    const response =  axios.get(`${ApiURL}legal-draft/draft_document/`,{withCredentials:true})
+    const response =  axios.get(`${ApiURL}upload-drafts/list_drafts/`)
     return response
 } 
   
@@ -12,6 +11,59 @@ export const draftDocument = (selectedDomain,option) => {
     const response =  axios.post(
         `${ApiURL}query-process/query`,
         { domain: selectedDomain, sub_domain: option, prompt: "This prompt will be ignored." }
+      );
+      return response
+}
+
+export const retrieveDraft = (selectedDomain, selectedOption) => {
+  return axios.post(`${ApiURL}upload-drafts/get_draft`, 
+    { "domain":selectedDomain,
+      "file_name":selectedOption}, {
+    responseType: "blob"
+  });
+};
+
+
+export const uploadDraft = (uploadedFile,uploadDomain,uploadFileName) => {
+  const formData = new FormData()
+  formData.append("file", uploadedFile);
+  formData.append("domain", uploadDomain);
+  formData.append("file_name", uploadFileName);
+
+  const response =  axios.post(
+      `${ApiURL}upload-drafts/upload_drafts/`,
+      formData,
+      {headers: { "Content-Type": "multipart/form-data" },}
+    );
+    return response
+}
+
+// Custom Draft
+export const customDraftApi = (file,documentType,inputText,keyValues) => {
+    const formData = new FormData();
+      if (file) {
+        formData.append("sample_file", file);
+      }
+
+        formData.append("document_type", documentType);
+        if (inputText){
+          formData.append("input_text", inputText);
+        }
+        // Convert key-value pairs to JSON and append
+        const metadata = keyValues.reduce((acc, { key, value }) => {
+          if (key.trim() !== "" && value.trim() !== "") {
+            acc[key] = value;
+          }
+          return acc;
+        }, {});
+
+        formData.append("options", JSON.stringify(metadata));
+
+
+    const response =  axios.post(
+        `${ApiURL}custom-doc/generate_custom_draft`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" },}
       );
       return response
 }
