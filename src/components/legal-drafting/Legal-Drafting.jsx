@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import styles from "./Legal-Drafting.module.css";
 import { Link } from "react-router-dom";
-import { draftDocumentList, uploadDraft, retrieveDraft } from "/src/services/api";
+import { draftDocumentList, uploadDraft, retrieveDraft } from "../../services/api";
 import mammoth from "mammoth"; // For DOCX
 import * as XLSX from "xlsx"; // For XLSX
 import { Document, Page, pdfjs } from "react-pdf"; // For PDF
