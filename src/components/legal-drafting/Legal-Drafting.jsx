@@ -186,14 +186,14 @@ const LegalDrafting = () => {
         const reader = new FileReader();
         reader.onload = () => {
           setPopupContent(reader.result);
-          setEditContent(""); // Clear textarea after successful submit
+          // setEditContent(""); // Clear textarea after successful submit
         };
         reader.readAsText(updatedBlob);
       } else if (fileExtension === "docx") {
         const arrayBuffer = await updatedBlob.arrayBuffer();
         const result = await mammoth.convertToHtml({ arrayBuffer });
         setPopupContent(result.value);
-        setEditContent(""); // Clear textarea after successful submit
+        // setEditContent(""); // Clear textarea after successful submit
       } else {
         setPopupContent("Updated content cannot be previewed.");
       }
@@ -205,7 +205,7 @@ const LegalDrafting = () => {
       setEditContent(editContent);
     } finally {
       setIsFetching(false);
-      // Keep isEditing true to maintain editSection visibility
+      // Keep isEditing true to maintain edit mode
       setIsEditing(true);
     }
   };
@@ -356,7 +356,7 @@ const LegalDrafting = () => {
                     className={styles.editTextarea}
                     placeholder="Enter your changes here..."
                   />
-                  <div style={{ display: "flex", gap: "10px" }}>
+                  <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
                     <button onClick={handleEditSubmit} className={styles.submitButton}>
                       Submit
                     </button>
@@ -368,6 +368,13 @@ const LegalDrafting = () => {
                     <div className={styles.previousContentContainer}>
                       <h4 className={styles.previousContentTitle}>Previous Content:</h4>
                       <div className={styles.previousContentWrapper} dangerouslySetInnerHTML={{ __html: previousContent }} />
+                    </div>
+                  )}
+                  {fileBlob && (
+                    <div style={{ marginTop: "10px" }}>
+                      <button className={styles.downloadButton} onClick={() => handleDownload()}>
+                        Download
+                      </button>
                     </div>
                   )}
                 </div>
