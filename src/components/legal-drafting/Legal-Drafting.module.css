@@ -130,7 +130,7 @@
   background: white;
   border-radius: 12px;
   padding: 20px;
-  width: 80%;
+  width: 60%;
   max-height: 80vh;
   display: flex;
   flex-direction: column;
@@ -163,7 +163,7 @@
 
 .closeButton:hover {
   color: rgb(255, 255, 255);
-  background-color:red
+  background-color: red;
 }
 
 .popupContent {
@@ -179,16 +179,18 @@
   background: #007bff;
   color: white;
   border: none;
-  padding: 10px 15px;
-  font-size: 16px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.5; /* Matches sendButton height */
   cursor: pointer;
   border-radius: 5px;
-  margin-top: 10px;
-  transition: background 0.3s;
+  transition: all 0.3s;
+  margin-left: 10px;
 }
 
 .downloadButton:hover {
   background: #0056b3;
+  transform: scale(1.05);
 }
 
 .loader {
@@ -252,20 +254,94 @@
   background: #0056b3;
 }
 
-.downloadButton {
-  background: #007bff;
+/* New styles for edit functionality */
+.editContainer {
+  display: flex;
+  gap: 20px;
+  height: 100%;
+}
+
+.contentSection {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  border-right: 2px solid #e5e7eb;
+}
+
+.editSection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+
+.editTextarea {
+  width: 100%;
+  height: 400px;
+  padding: 10px;
+  border: 2px solid #007bff;
+  border-radius: 5px;
+  font-size: 16px;
+  resize: vertical;
+  background-color: #f9f9f9;
+  color: #000;
+  margin-bottom: 10px;
+}
+
+.editTextarea:focus {
+  outline: none;
+  border-color: #0056b3;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+}
+
+.submitButton {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: all 0.3s;
+  align-self: flex-start;
+}
+
+.submitButton:hover {
+  background: #218838;
+  transform: scale(1.05);
+}
+
+.previousContentContainer {
+  margin-top: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  padding: 10px;
+  max-height: 200px;
+  overflow-y: auto;
+  background-color: #f9f9f9;
+}
+
+.previousContentTitle {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+
+.editButton {
+  background: #ffc107;
   color: white;
   border: none;
   padding: 8px 12px;
   font-size: 14px;
-  line-height: 1.5; /* Matches sendButton height */
+  line-height: 1.5;
   cursor: pointer;
   border-radius: 5px;
   transition: all 0.3s;
   margin-left: 10px;
 }
 
-.downloadButton:hover {
-  background: #0056b3;
+.editButton:hover {
+  background: #e0a800;
   transform: scale(1.05);
 }

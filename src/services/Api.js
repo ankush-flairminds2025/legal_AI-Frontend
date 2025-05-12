@@ -68,6 +68,25 @@ export const customDraftApi = (file,documentType,inputText,keyValues) => {
       return response
 }
 
+export const editLegalDraft = (file,documentType,inputText) => {
+    const formData = new FormData();
+      if (file) {
+        formData.append("sample_file", file);
+      }
+
+        formData.append("document_type", documentType);
+        if (inputText){
+          formData.append("input_text", inputText);
+        }
+
+    const response =  axios.post(
+        `${ApiURL}custom-doc/generate_custom_draft`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" },}
+      );
+      return response
+}
+
 // Analysis 
 export const analysis = (file,value) => {
     const formData = new FormData();
