@@ -39,16 +39,6 @@ const LegalBotPage = () => {
         setLoading(true); 
         setFaqClicked(false);
         setShowFAQs(false);
-        // const formData = new FormData();
-        // formData.append("question", input);
-        // formData.append("with_file", flag);
-        // if (sessionId){
-        //     formData.append("session_id",sessionId)
-        // }
-        
-        // if (file) {
-        //     formData.append("file", file);
-        // }
 
         try {
             const response = await legalBot(input,flag,sessionId,file);
