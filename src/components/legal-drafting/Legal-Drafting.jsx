@@ -74,7 +74,6 @@ const LegalDrafting = () => {
         const reader = new FileReader();
         reader.onload = () => {
           setPopupContent(reader.result);
-          setEditContent(reader.result); // Initialize editable content
           setPreviousContent(reader.result); // Store previous content
         };
         reader.onerror = () => {
@@ -90,7 +89,6 @@ const LegalDrafting = () => {
         const arrayBuffer = await blob.arrayBuffer();
         const result = await mammoth.convertToHtml({ arrayBuffer });
         setPopupContent(result.value);
-        setEditContent(result.value); // Initialize editable content
         setPreviousContent(result.value); // Store previous content
       } else if (fileExtension === "xlsx") {
         // Handle XLSX files
@@ -168,13 +166,16 @@ const LegalDrafting = () => {
 
   const handleEdit = () => {
     setIsEditing(true);
+    setEditContent(""); // Initialize textarea as empty
   };
 
   const handleEditSubmit = async () => {
     try {
       setIsFetching(true);
-      // Use the original fileBlob as the file input
-      const response = await editLegalDraft(fileBlob, selectedDomain+selectedOption, editContent);
+      // Store current content as previous before updating
+      setPreviousContent(popupContent);
+      // Call editLegalDraft API with fileBlob, combined domain+filename, and editContent
+      const response = await editLegalDraft(fileBlob, selectedDomain + selectedOption, editContent);
       const contentType = response.headers["content-type"] || "application/octet-stream";
       const updatedBlob = new Blob([response.data], { type: contentType });
 
@@ -185,26 +186,35 @@ const LegalDrafting = () => {
         const reader = new FileReader();
         reader.onload = () => {
           setPopupContent(reader.result);
-          setEditContent(reader.result);
-          setPreviousContent(popupContent); // Store previous content for comparison
+          setEditContent(""); // Clear textarea after successful submit
         };
         reader.readAsText(updatedBlob);
       } else if (fileExtension === "docx") {
         const arrayBuffer = await updatedBlob.arrayBuffer();
         const result = await mammoth.convertToHtml({ arrayBuffer });
         setPopupContent(result.value);
-        setEditContent(result.value);
-        setPreviousContent(popupContent); // Store previous content
+        setEditContent(""); // Clear textarea after successful submit
       } else {
         setPopupContent("Updated content cannot be previewed.");
       }
-      setIsEditing(false);
     } catch (err) {
       console.error("Error updating document", err);
       alert("Error updating document.");
+      // Preserve previousContent and editContent on error
+      setPopupContent(previousContent);
+      setEditContent(editContent);
     } finally {
       setIsFetching(false);
+      // Keep isEditing true to maintain editSection visibility
+      setIsEditing(true);
     }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    // Revert to previous content if needed
+    setPopupContent(previousContent);
+    setEditContent(""); // Clear textarea on cancel
   };
 
   const onDocumentLoadSuccess = ({ numPages }) => {
@@ -227,7 +237,7 @@ const LegalDrafting = () => {
             id="domainDropdown"
             value={selectedDomain}
             onChange={handleDomainChange}
-_className={styles.dropdown}
+            className={styles.dropdown}
           >
             <option value="" disabled>Select a Domain</option>
             {categories.map((domain) => (
@@ -313,61 +323,56 @@ _className={styles.dropdown}
               </button>
             </div>
             <div className={isEditing ? styles.editContainer : styles.popupContent}>
-              {isFetching ? (
-                <div className={styles.loader}></div>
-              ) : (
-                <>
-                  <div className={isEditing ? styles.contentSection : ""}>
-                    {fileType === "pdf" && popupContent ? (
-                      // Render PDF using react-pdf
-                      <div style={{ maxHeight: "500px", overflowY: "auto" }}>
-                        <Document
-                          file={popupContent}
-                          onLoadSuccess={onDocumentLoadSuccess}
-                          onLoadError={(error) => setPopupContent("Error loading PDF.")}
-                        >
-                          {Array.from(new Array(numPages), (el, index) => (
-                            <Page key={`page_${index + 1}`} pageNumber={index + 1} scale={1.0} />
-                          ))}
-                        </Document>
-                      </div>
-                    ) : fileType === "docx" && popupContent ? (
-                      // Render DOCX as HTML
-                      <div dangerouslySetInnerHTML={{ __html: popupContent }} />
-                    ) : fileType === "xlsx" && popupContent ? (
-                      // Render XLSX as HTML table
-                      <div
-                        style={{ maxHeight: "500px", overflowY: "auto" }}
-                        dangerouslySetInnerHTML={{ __html: popupContent }}
-                      />
-                    ) : popupContent ? (
-                      // Render text-based content or error messages
-                      <div dangerouslySetInnerHTML={{ __html: popupContent }} />
-                    ) : (
-                      <p>Unable to display content.</p>
-                    )}
+              <div className={isEditing ? styles.contentSection : ""}>
+                {isFetching ? (
+                  <div className={styles.loader}></div>
+                ) : fileType === "pdf" && popupContent ? (
+                  <div className={styles.contentWrapper}>
+                    <Document
+                      file={popupContent}
+                      onLoadSuccess={onDocumentLoadSuccess}
+                      onLoadError={(error) => setPopupContent("Error loading PDF.")}
+                    >
+                      {Array.from(new Array(numPages), (el, index) => (
+                        <Page key={`page_${index + 1}`} pageNumber={index + 1} scale={1.0} />
+                      ))}
+                    </Document>
                   </div>
-                  {isEditing && (
-                    <div className={styles.editSection}>
-                      <textarea
-                        value={editContent}
-                        onChange={(e) => setEditContent(e.target.value)}
-                        className={styles.editTextarea}
-                      />
-                      <button onClick={handleEditSubmit} className={styles.submitButton}>
-                        Submit
-                      </button>
-                      {previousContent && (
-                        <div className={styles.previousContentContainer}>
-                          <h4 className={styles.previousContentTitle}>Previous Content:</h4>
-                          <div dangerouslySetInnerHTML={{ __html: previousContent }} />
-                        </div>
-                      )}
+                ) : fileType === "docx" && popupContent ? (
+                  <div className={styles.contentWrapper} dangerouslySetInnerHTML={{ __html: popupContent }} />
+                ) : fileType === "xlsx" && popupContent ? (
+                  <div className={styles.contentWrapper} dangerouslySetInnerHTML={{ __html: popupContent }} />
+                ) : popupContent ? (
+                  <div className={styles.contentWrapper} dangerouslySetInnerHTML={{ __html: popupContent }} />
+                ) : (
+                  <p>Unable to display content.</p>
+                )}
+              </div>
+              {isEditing && (
+                <div className={styles.editSection}>
+                  <textarea
+                    value={editContent}
+                    onChange={(e) => setEditContent(e.target.value)}
+                    className={styles.editTextarea}
+                    placeholder="Enter your changes here..."
+                  />
+                  <div style={{ display: "flex", gap: "10px" }}>
+                    <button onClick={handleEditSubmit} className={styles.submitButton}>
+                      Submit
+                    </button>
+                    <button onClick={handleCancelEdit} className={styles.downloadButton}>
+                      Cancel
+                    </button>
+                  </div>
+                  {previousContent && (
+                    <div className={styles.previousContentContainer}>
+                      <h4 className={styles.previousContentTitle}>Previous Content:</h4>
+                      <div className={styles.previousContentWrapper} dangerouslySetInnerHTML={{ __html: previousContent }} />
                     </div>
                   )}
-                </>
+                </div>
               )}
-              {!isFetching && fileBlob && !isEditing && (
+              {!isEditing && fileBlob && (
                 <div>
                   <button className={styles.downloadButton} onClick={() => handleDownload()}>
                     Download
