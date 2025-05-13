@@ -367,3 +367,49 @@
     max-width: 95%;
   }
 }
+
+
+/* Container for the example row */
+.exampleKeyValueRow {
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  background-color: #f8fafc; /* Light background to distinguish */
+  border-radius: 4px;
+  border: 1px solid #e2e8f0; /* Subtle border */
+}
+
+/* Example label */
+.exampleLabel {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #4b5563; /* Gray text */
+  margin-bottom: 0.5rem;
+}
+
+/* Style for example inputs */
+.exampleInput {
+  background-color: #e5e7eb !important; /* Slightly darker background */
+  color: #374151 !important; /* Darker text for readability */
+  font-style: italic; /* Italicize to indicate example */
+  border: 1px solid #d1d5db !important; /* Consistent border */
+  cursor: not-allowed; /* Indicate non-editable */
+}
+
+/* Ensure key-value row layout remains consistent */
+.keyValueRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Existing styles (ensure these are present or adjust as needed) */
+.keyInput,
+.valueInput {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}

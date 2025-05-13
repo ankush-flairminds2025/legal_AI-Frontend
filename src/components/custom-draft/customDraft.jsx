@@ -122,10 +122,10 @@ const CustomDraftPage = () => {
                 <div className={styles.card}>
                 <h2 className={styles.formHeading}>Upload Template & Add Metadata</h2>
                   {/* Title Input */}
-                  <label className={styles.formLabel}>Title / Document Type</label>
+                  <label className={styles.formLabel}>Document Name</label>
                   <textarea
                   className={styles.formTextarea}
-                  placeholder="Enter document Title / Type"
+                  placeholder="Name your document"
                   value={documentType}
                   onChange={(e) => setDocumentType(e.target.value)} // Update state on change
               ></textarea>
@@ -143,14 +143,37 @@ const CustomDraftPage = () => {
 
               <textarea
                   className={styles.inputTextarea}
-                  placeholder="Enter text to let AI know what you want..."
+                  placeholder="Tell the AI what you want in the document..."
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
               ></textarea>
 
               {/* Key-Value Pairs */}
               <div className={styles.keyValueSection}>
-                <label className={styles.formLabel}>Metadata</label>
+                <label className={styles.formLabel}>Add Key Information for the AI to Include:</label>
+                {/* Example Row */}
+                <div className={styles.exampleKeyValueRow}>
+                  <span className={styles.exampleLabel}>Example:</span>
+                  <div className={styles.keyValueRow}>
+                    <input
+                      type="text"
+                      placeholder="Key"
+                      className={`${styles.keyInput} ${styles.exampleInput}`}
+                      value="Donor"
+                      readOnly
+                    />
+                    <input
+                      type="text"
+                      placeholder="Value"
+                      className={`${styles.valueInput} ${styles.exampleInput}`}
+                      value="XYZ"
+                      readOnly
+                    />
+                    {/* No remove button for example */}
+                  </div>
+                </div>
+
+                {/* Editable Key-Value Pairs */}
                 {keyValues.map((pair, index) => (
                   <div key={index} className={styles.keyValueRow}>
                     <input
