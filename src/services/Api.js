@@ -135,6 +135,19 @@ export const clearHistoryAPI = (sessionId,flag) => {
     });
 }
 
+export const suggestions = (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response =  axios.post(
+        `${ApiURL}faq/legal_bot/faq`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" }}
+      );
+      return response
+}
+
+
 // Document Comparator
 
 export const redlineComparator = (file1,file2) => {
