@@ -1,13 +1,11 @@
-/* Modern Font Stack and Base Styles */
 .container {
   padding: 80px 20px 40px;
-  max-width: 1200px; /* Wider for larger screens */
+  max-width: 1200px;
   margin: 0 auto;
   font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   color: #1e1e1e;
 }
 
-/* Hero Section with Gradient Overlay */
 .hero {
   position: relative;
   text-align: center;
@@ -15,6 +13,9 @@
   border-radius: 12px;
   overflow: hidden;
   animation: fadeInUp 1s ease-out;
+  background-image: url('assets/legal-ai.jpeg');
+  background-size: cover;
+  background-position: center;
 }
 
 .heroOverlay {
@@ -27,17 +28,20 @@
   z-index: 1;
 }
 
-.hero h1 {
+.heroTitle {
   position: relative;
   z-index: 2;
-  font-size: 2.5rem; /* Slightly smaller for better scaling */
+  font-size: 2.5rem;
   font-weight: 700;
   color: #ffffff;
   margin-bottom: 1.5rem;
   line-height: 1.2;
+  max-width: 768px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
-.hero p {
+.heroText {
   position: relative;
   z-index: 2;
   font-size: 1.1rem;
@@ -48,7 +52,6 @@
   margin-right: auto;
 }
 
-/* CTA Button */
 .ctaButton {
   position: relative;
   z-index: 2;
@@ -70,14 +73,12 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
-/* Divider */
 .divider {
   height: 1px;
   background: linear-gradient(to right, transparent, #e0e0e0, transparent);
   margin: 40px 0;
 }
 
-/* Features Grid */
 .features {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -92,6 +93,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   border: 1px solid #e0e0e0;
+  min-height: 150px;
 }
 
 .featureCardHover {
@@ -116,13 +118,97 @@
   line-height: 1.6;
 }
 
-/* Link Styling */
+.testimonials {
+  margin-top: 4rem;
+  text-align: center;
+}
+
+.testimonials h2 {
+  font-size: 2rem;
+  font-weight: 600;
+  color: #1a237e;
+  margin-bottom: 2rem;
+}
+
+.testimonialGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.testimonialCard {
+  background: #f9fafb;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 1.5rem;
+}
+
+.testimonialQuote {
+  color: #4b5563;
+  font-style: italic;
+}
+
+.testimonialAuthor {
+  margin-top: 0.5rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.themeToggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
 .link {
   text-decoration: none;
   color: inherit;
 }
 
-/* Animation */
+[data-theme="dark"] {
+  background: #1e1e1e;
+  color: #e0e0e0;
+}
+
+[data-theme="dark"] .container {
+  color: #e0e0e0;
+}
+
+[data-theme="dark"] .featureCard {
+  background: #2d2d2d;
+  border-color: #444;
+}
+
+[data-theme="dark"] .featureCard h3 {
+  color: #90caf9;
+}
+
+[data-theme="dark"] .featureCard p {
+  color: #b0b0b0;
+}
+
+[data-theme="dark"] .testimonialCard {
+  background: #333;
+}
+
+[data-theme="dark"] .testimonials h2 {
+  color: #90caf9;
+}
+
+[data-theme="dark"] .testimonialQuote {
+  color: #d1d5db;
+}
+
+[data-theme="dark"] .testimonialAuthor {
+  color: #f3f4f6;
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -134,24 +220,28 @@
   }
 }
 
-/* Responsive Design */
 @media (max-width: 768px) {
   .container {
     padding: 40px 15px;
     max-width: 90%;
   }
 
-  .hero h1 {
+  .heroTitle {
     font-size: 2rem;
   }
 
-  .hero p {
+  .heroText {
     font-size: 1rem;
   }
 
   .features {
     grid-template-columns: 1fr;
     gap: 1.5rem;
+  }
+
+  .testimonialGrid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
   .featureCard {
