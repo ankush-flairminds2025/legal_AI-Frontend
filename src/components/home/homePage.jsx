@@ -3,6 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FaFileAlt, FaSearch, FaBalanceScale, FaRobot, FaGavel, FaSun, FaMoon } from "react-icons/fa";
 import styles from "./homePage.module.css";
+import LegalBot from "./assets/legal-bot.jpg"
+import documentComparator from "./assets/document-comparator.png"
+import legalDrafting from "./assets/LegalDrafting.jpg"
+import virtualCourtroom from "./assets/virtual-courtroom.jpg"
+import documentAnalysis from "./assets/document-analysis.jpg"
 
 const HomePage = () => {
   const [hoveredFeature, setHoveredFeature] = useState(null);
@@ -25,35 +30,35 @@ const HomePage = () => {
       title: "Legal Drafting",
       description: "Draft legally sound documents in seconds—powered by AI trained on real legal datasets. Just upload relevant documents, and let the system build drafts for you.",
       path: "/legal-drafting",
-      image: "assets/legal-drafting.jpg",
+      image: legalDrafting,
     },
     {
       icon: <FaSearch />,
       title: "Document Analysis",
       description: "Upload any legal document and receive an intelligent summary, inferred intent, and AI-generated legal commentary—cutting down hours of review to just minutes.",
       path: "/analysis",
-      image: "assets/document-analysis.jpg",
+      image: documentAnalysis,
     },
     {
       icon: <FaBalanceScale />,
       title: "Document Comparator",
       description: "Instantly compare versions with advanced redlining and contextual difference analysis—no more manual line-by-line reading.",
       path: "/compare-documents",
-      image: "assets/document-comparator.png",
+      image: documentComparator,
     },
     {
       icon: <FaRobot />,
       title: "Legal Bot",
       description: "Get instant answers to legal queries via your smart AI legal assistant. Trained on case law, contracts, and compliance. It's like having a legal researcher on demand.",
       path: "/legal-bot",
-      image: "assets/legal-bot.jpg",
+      image: LegalBot,
     },
     {
       icon: <FaGavel />,
       title: "Virtual Courtroom",
       description: "Simulate courtroom arguments, receive AI feedback on your case presentation, and train for real-world litigation scenarios in a virtual, judgment-free environment.",
       path: "/virtual-courtroom",
-      image: "assets/virtual-courtroom.jpg",
+      image: virtualCourtroom,
     },
   ];
 
@@ -68,10 +73,10 @@ const HomePage = () => {
     },
   ];
 
-  const handleImageError = (e) => {
-    // console.log(e.target.src)
-    e.target.src = fallbackImage;
-  };
+  // const handleImageError = (e) => {
+  //   console.log('||',e.target.src)
+  //   // e.target.src = fallbackImage;
+  // };
 
   // Scroll-based visibility detection
   useEffect(() => {
@@ -156,7 +161,7 @@ const HomePage = () => {
                 <img
                   src={feature.image}
                   alt={`${feature.title} illustration`}
-                  onError={handleImageError}
+                  // onError={handleImageError}
                 />
               </div>
               <div className={styles.featureContent}>
