@@ -22,8 +22,11 @@ const Sidebar = () => {
     navigate("/compare-documents", { state: { comparisonType: option } });
   };
 
-  const toggleDropdown = () => {
+  const handleComparatorClick = () => {
+    setSelectedFeature("compare_documents");
     setShowDropdown(!showDropdown);
+    // Navigate with default comparisonType if not selecting from dropdown
+    navigate("/compare-documents", { state: { comparisonType: "contextual" } });
   };
 
   return (
@@ -84,10 +87,10 @@ const Sidebar = () => {
             className={`${styles.link} ${styles.listItem} ${
               selectedFeature === "compare_documents" ? styles.active : ""
             }`}
-            onClick={toggleDropdown}
+            onClick={handleComparatorClick}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => e.key === "Enter" && toggleDropdown()}
+            onKeyDown={(e) => e.key === "Enter" && handleComparatorClick()}
           >
             Document Comparator
           </div>
