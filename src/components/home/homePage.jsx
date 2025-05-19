@@ -51,11 +51,11 @@ const HomePage = () => {
   const testimonials = [
     {
       quote: "This platform transformed our contract drafting process, saving us hours!",
-      author: "Jane Doe, Senior Attorney",
+      author: "XYZ, Senior Attorney",
     },
     {
       quote: "The document comparator is a game-changer for version control.",
-      author: "John Smith, Legal Consultant",
+      author: "XYZ, Legal Consultant",
     },
   ];
 
