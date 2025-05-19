@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FaFileAlt, FaSearch, FaBalanceScale, FaRobot, FaGavel, FaSun, FaMoon } from "react-icons/fa";
@@ -7,6 +7,8 @@ import styles from "./homePage.module.css";
 const HomePage = () => {
   const [hoveredFeature, setHoveredFeature] = useState(null);
   const [theme, setTheme] = useState("light");
+  const [visibleFeatures, setVisibleFeatures] = useState([]);
+  const featureRefs = useRef([]);
   const navigate = useNavigate();
 
   const toggleTheme = () => {
@@ -15,36 +17,43 @@ const HomePage = () => {
     document.documentElement.setAttribute("data-theme", newTheme);
   };
 
+  const fallbackImage = "assets/legal-ai.jpg";
+
   const features = [
     {
       icon: <FaFileAlt />,
       title: "Legal Drafting",
       description: "Draft legally sound documents in seconds—powered by AI trained on real legal datasets. Just upload relevant documents, and let the system build drafts for you.",
       path: "/legal-drafting",
+      image: "assets/legal-drafting.jpg",
     },
     {
       icon: <FaSearch />,
       title: "Document Analysis",
       description: "Upload any legal document and receive an intelligent summary, inferred intent, and AI-generated legal commentary—cutting down hours of review to just minutes.",
       path: "/analysis",
+      image: "assets/document-analysis.jpg",
     },
     {
       icon: <FaBalanceScale />,
       title: "Document Comparator",
       description: "Instantly compare versions with advanced redlining and contextual difference analysis—no more manual line-by-line reading.",
       path: "/compare-documents",
+      image: "assets/document-comparator.png",
     },
     {
       icon: <FaRobot />,
       title: "Legal Bot",
       description: "Get instant answers to legal queries via your smart AI legal assistant. Trained on case law, contracts, and compliance. It's like having a legal researcher on demand.",
       path: "/legal-bot",
+      image: "assets/legal-bot.jpg",
     },
     {
       icon: <FaGavel />,
       title: "Virtual Courtroom",
       description: "Simulate courtroom arguments, receive AI feedback on your case presentation, and train for real-world litigation scenarios in a virtual, judgment-free environment.",
       path: "/virtual-courtroom",
+      image: "assets/virtual-courtroom.jpg",
     },
   ];
 
@@ -58,6 +67,38 @@ const HomePage = () => {
       author: "XYZ, Legal Consultant",
     },
   ];
+
+  const handleImageError = (e) => {
+    // console.log(e.target.src)
+    e.target.src = fallbackImage;
+  };
+
+  // Scroll-based visibility detection
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = featureRefs.current.indexOf(entry.target);
+            if (index !== -1 && !visibleFeatures.includes(index)) {
+              setVisibleFeatures((prev) => [...prev, index]);
+            }
+          }
+        });
+      },
+      { threshold: 0.3 } // Trigger when 30% of the card is visible
+    );
+
+    featureRefs.current.forEach((ref) => {
+      if (ref) observer.observe(ref);
+    });
+
+    return () => {
+      featureRefs.current.forEach((ref) => {
+        if (ref) observer.unobserve(ref);
+      });
+    };
+  }, [visibleFeatures]);
 
   return (
     <div className={styles.container}>
@@ -98,18 +139,33 @@ const HomePage = () => {
             aria-label={`Learn more about ${feature.title}`}
           >
             <motion.div
-              className={`${styles.featureCard} ${hoveredFeature === index ? styles.featureCardHover : ""}`}
+              className={`${styles.featureCard} ${
+                hoveredFeature === index ? styles.featureCardHover : ""
+              } ${index % 2 === 0 ? styles.featureCardLeft : styles.featureCardRight} ${
+                visibleFeatures.includes(index) ? styles.featureCardVisible : ""
+              }`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => e.key === "Enter" && navigate(feature.path)}
+              ref={(el) => (featureRefs.current[index] = el)}
             >
-              <h3>
-                {feature.icon} {feature.title}
-              </h3>
-              <p>{feature.description}</p>
+              <div className={styles.featureImage}>
+                <img
+                  src={feature.image}
+                  alt={`${feature.title} illustration`}
+                  onError={handleImageError}
+                />
+              </div>
+              <div className={styles.featureContent}>
+                <h3>
+                  {feature.icon}
+                  <span className={styles.featureTitle}>{feature.title}</span>
+                </h3>
+                <p>{feature.description}</p>
+              </div>
             </motion.div>
           </Link>
         ))}
