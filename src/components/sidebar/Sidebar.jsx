@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import styles from "./Sidebar.module.css";
 import { useState } from "react";
-import { FaBars } from "react-icons/fa";
+import { FaBars, FaTimes } from "react-icons/fa";
 
 const Sidebar = () => {
   const [selectedFeature, setSelectedFeature] = useState("");
@@ -12,6 +12,7 @@ const Sidebar = () => {
   const changeFeature = (feature) => {
     setSelectedFeature(feature);
     setMenuOpen(false);
+    setShowDropdown(false);
   };
 
   const handleDropdownSelect = (option) => {
@@ -21,20 +22,30 @@ const Sidebar = () => {
     navigate("/compare-documents", { state: { comparisonType: option } });
   };
 
+  const toggleDropdown = () => {
+    setShowDropdown(!showDropdown);
+  };
+
   return (
-    <div className={styles.navbar}>
-      <Link to="/" className={styles.link} onClick={() => changeFeature("")}>
-        <div>
-          <img
-            className={styles.logo}
-            src="/FM.jpg"
-            alt="Logo"
-          />
-        </div>
+    <div className={styles.navbar} role="navigation" aria-label="Main navigation">
+      <Link
+        to="/"
+        className={styles.logoLink}
+        onClick={() => changeFeature("")}
+        aria-label="Home"
+      >
+        <img className={styles.logo} src="/FM.jpg" alt="Company Logo" />
       </Link>
 
-      <div className={styles.menuToggle} onClick={() => setMenuOpen(!menuOpen)}>
-        <FaBars />
+      <div
+        className={styles.menuToggle}
+        onClick={() => setMenuOpen(!menuOpen)}
+        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => e.key === "Enter" && setMenuOpen(!menuOpen)}
+      >
+        {menuOpen ? <FaTimes /> : <FaBars />}
       </div>
 
       <div className={`${styles.navLinks} ${menuOpen ? styles.open : ""}`}>
@@ -42,6 +53,7 @@ const Sidebar = () => {
           to="/legal-drafting"
           className={styles.link}
           onClick={() => changeFeature("legal-drafting")}
+          aria-label="Legal Drafting"
         >
           <div
             className={`${styles.listItem} ${
@@ -56,6 +68,7 @@ const Sidebar = () => {
           to="/analysis"
           className={styles.link}
           onClick={() => changeFeature("analysis")}
+          aria-label="Analysis"
         >
           <div
             className={`${styles.listItem} ${
@@ -66,15 +79,15 @@ const Sidebar = () => {
           </div>
         </Link>
 
-        <div
-          className={styles.dropdownContainer}
-          onMouseEnter={() => setShowDropdown(true)}
-          onMouseLeave={() => setShowDropdown(false)}
-        >
+        <div className={styles.dropdownContainer}>
           <div
             className={`${styles.link} ${styles.listItem} ${
               selectedFeature === "compare_documents" ? styles.active : ""
             }`}
+            onClick={toggleDropdown}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === "Enter" && toggleDropdown()}
           >
             Document Comparator
           </div>
@@ -84,12 +97,22 @@ const Sidebar = () => {
               <div
                 className={styles.dropdownItem}
                 onClick={() => handleDropdownSelect("contextual")}
+                role="menuitem"
+                tabIndex={0}
+                onKeyDown={(e) =>
+                  e.key === "Enter" && handleDropdownSelect("contextual")
+                }
               >
                 Contextual
               </div>
               <div
                 className={styles.dropdownItem}
                 onClick={() => handleDropdownSelect("redline")}
+                role="menuitem"
+                tabIndex={0}
+                onKeyDown={(e) =>
+                  e.key === "Enter" && handleDropdownSelect("redline")
+                }
               >
                 Redline
               </div>
@@ -101,6 +124,7 @@ const Sidebar = () => {
           to="/legal-bot"
           className={styles.link}
           onClick={() => changeFeature("legal_bot")}
+          aria-label="Legal Bot"
         >
           <div
             className={`${styles.listItem} ${
@@ -115,6 +139,7 @@ const Sidebar = () => {
           to="/virtual-courtroom"
           className={styles.link}
           onClick={() => changeFeature("virtual_courtroom")}
+          aria-label="Virtual Courtroom"
         >
           <div
             className={`${styles.listItem} ${
