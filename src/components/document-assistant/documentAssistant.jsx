@@ -137,20 +137,24 @@ const DocumentAssistantPage = () => {
     }, [messages]);
 
     return (
-        <div className={styles.container}>
-            <h1 className={styles.title}>Legal AI Assistant</h1>
-            <div className={styles.uploadCard}>
-                <div
-                    {...getRootProps()}
-                    className={`${styles.dropzone} ${isDragActive ? styles.active : ""}`}
-                >
-                    <input {...getInputProps()} />
-                    <UploadCloud className={styles.icon} />
-                    <p className={styles.dropText}>Drag & drop a document or click to upload. Please upload a PDF, TXT, MD, or HTML file.</p>
-                    {file && <p className={styles.fileName}>{file.name}</p>}
+        <div className={styles.page}>
+            <section className={styles.hero}>
+                <h1 className={styles.title}>Document Assistant</h1>
+                <p className={styles.subtitle}>Upload documents and let the AI help you handle all types of documents</p>
+            </section>
+            
+                <div className={styles.card}>
+                    <div className={styles.uploadCard}>
+                    <div
+                        {...getRootProps()}
+                        className={`${styles.dropzone} ${isDragActive ? styles.active : ""}`}
+                    >
+                        <input {...getInputProps()} />
+                        <UploadCloud className={styles.icon} />
+                        <p className={styles.dropText}>Drag & drop a document or click to upload. Please upload a PDF, TXT, MD, or HTML file.</p>
+                        {file && <p className={styles.fileName}>{file.name}</p>}
+                    </div>
                 </div>
-            </div>
-            <div className={styles.card}>
                 <div className={styles.actions}>
                     <button className={styles.clearButton} onClick={clearHistory}>
                         <FaRegTrashAlt />
