@@ -7,6 +7,7 @@ import CompareDocumentPage from "./components/compare-documents/compareDocument"
 import LegalBotPage from "./components/legal-bot/LegalBot";
 import HomePage from "./components/home/homePage";
 import VirtualCourtroom  from "./components/virtual-courtroom/virtualCourtroom";
+import DocumentAssistantPage from "./components/document-assistant/documentAssistant";
 import "./App.css"; // Import global styles
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/analysis" element={<SummaryPage />} />
+            <Route path="/document-assistant" element={<DocumentAssistantPage />} />
             <Route path="/legal-drafting" element={<LegalDrafting />} />
             <Route path="/custom-draft" element={<CustomDraftPage  />} /> 
             <Route path="/compare-documents" element={<CompareDocumentPage/>} />

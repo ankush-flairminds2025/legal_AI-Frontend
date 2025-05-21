@@ -82,6 +82,21 @@ const Sidebar = () => {
           </div>
         </Link>
 
+        <Link
+          to="/document-assistant"
+          className={styles.link}
+          onClick={() => changeFeature("document-assistant")}
+          aria-label="Document Assistant"
+        >
+          <div
+            className={`${styles.listItem} ${
+              selectedFeature === "document-assistant" ? styles.active : ""
+            }`}
+          >
+            Document Assistant
+          </div>
+        </Link>
+
         <div className={styles.dropdownContainer}>
           <div
             className={`${styles.link} ${styles.listItem} ${
