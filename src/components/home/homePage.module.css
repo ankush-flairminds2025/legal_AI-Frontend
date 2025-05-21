@@ -180,6 +180,7 @@
 
 .featureTitle {
   position: relative;
+  color: black;
 }
 
 .featureTitle::after {
