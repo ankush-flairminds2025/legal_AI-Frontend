@@ -58,7 +58,7 @@ const DocumentAssistantPage = () => {
     setInput("");
     setLoading(true);
     setFaqClicked(false);
-    setShowFAQs(false);
+    setFlag(true);
     try {
       const response = await legalBot(input, flag, sessionId, file);
       const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
@@ -130,7 +130,7 @@ const DocumentAssistantPage = () => {
               {showFAQs ? "Hide" : "Show"}
             </button>
           </div>
-          {showFAQs && (
+          {(
             <div className={`${styles.faqList} ${animateOut ? styles.suckOut : ''}`}>
               {FAQS.document.length > 0 ? (
                 <ul>
