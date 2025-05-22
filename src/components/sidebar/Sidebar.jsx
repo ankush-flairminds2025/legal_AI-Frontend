@@ -67,7 +67,7 @@ const Sidebar = () => {
           </div>
         </Link>
 
-        <Link
+        {/* <Link
           to="/analysis"
           className={styles.link}
           onClick={() => changeFeature("analysis")}
@@ -80,7 +80,7 @@ const Sidebar = () => {
           >
             Analysis
           </div>
-        </Link>
+        </Link> */}
 
         <Link
           to="/document-assistant"

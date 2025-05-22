@@ -92,13 +92,13 @@ const HomePage = () => {
       path: "/document-assistant",
       image: documentAnalysis,
     },
-    {
-      icon: <FaSearch />,
-      title: "Document Analysis",
-      description: "Upload any legal document and receive an intelligent summary and AI-generated commentary.",
-      path: "/analysis",
-      image: documentAnalysis,
-    },
+    // {
+    //   icon: <FaSearch />,
+    //   title: "Document Analysis",
+    //   description: "Upload any legal document and receive an intelligent summary and AI-generated commentary.",
+    //   path: "/analysis",
+    //   image: documentAnalysis,
+    // },
     {
       icon: <FaBalanceScale />,
       title: "Document Comparator",
