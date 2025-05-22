@@ -18,21 +18,21 @@ const LegalDrafting = () => {
   const [options, setOptions] = useState([]);
   const [selectedOption, setSelectedOption] = useState(null);
   const [showPopup, setShowPopup] = useState(false);
-  const [popupContent, setPopupContent] = useState(null); // Store text, HTML, or Blob URL
+  const [popupContent, setPopupContent] = useState(null);
   const [isFetching, setIsFetching] = useState(false);
   const [uploadedFile, setUploadedFile] = useState(null);
   const [uploadDomain, setUploadDomain] = useState("");
   const [uploadFileName, setUploadFileName] = useState("");
   const [showUploadPopup, setShowUploadPopup] = useState(false);
-  const [fileBlob, setFileBlob] = useState(null); // Store Blob for preview/download
-  const [fileType, setFileType] = useState(""); // Store file type for rendering
-  const [numPagesCurrent, setNumPagesCurrent] = useState(null); // For current PDF page count
-  const [numPagesPrevious, setNumPagesPrevious] = useState(null); // For previous PDF page count
-  const [isEditing, setIsEditing] = useState(false); // Track editing state
-  const [editContent, setEditContent] = useState(""); // Store editable content
-  const [previousContent, setPreviousContent] = useState(null); // Store previous content (Blob URL for PDFs)
-  const [pdfError, setPdfError] = useState(null); // Track PDF loading errors
-  const [isHtmlResponse, setIsHtmlResponse] = useState(false); // Track if response is HTML for PDF
+  const [fileBlob, setFileBlob] = useState(null);
+  const [fileType, setFileType] = useState("");
+  const [numPagesCurrent, setNumPagesCurrent] = useState(null);
+  const [numPagesPrevious, setNumPagesPrevious] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editContent, setEditContent] = useState("");
+  const [previousContent, setPreviousContent] = useState(null);
+  const [pdfError, setPdfError] = useState(null);
+  const [isHtmlResponse, setIsHtmlResponse] = useState(false);
 
   const fetchCategories = async () => {
     try {
@@ -89,7 +89,6 @@ const LegalDrafting = () => {
         reader.readAsText(blob);
       } else if (fileExtension === "pdf") {
         const url = URL.createObjectURL(blob);
-        console.log("Preview PDF Blob URL:", url);
         setPopupContent(url);
         setPreviousContent(url);
       } else if (fileExtension === "docx") {
@@ -139,249 +138,337 @@ const LegalDrafting = () => {
       const url = URL.createObjectURL(fileBlob);
       const link = document.createElement("a");
       link.href = url;
+      link.download = selectedOption;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+  };
 
-        link.download = selectedOption;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      }
-    };
-  
-    const handleFileChange = (event) => {
-      setUploadedFile(event.target.files[0]);
-    };
-  
-    const handleUploadSubmit = async (event) => {
-      event.preventDefault();
-      if (!uploadedFile || !uploadDomain || !uploadFileName) {
-        alert("Please fill in all fields.");
-        return;
-      }
-  
-      try {
-        await uploadDraft(uploadedFile, uploadDomain, uploadFileName);
-        setShowUploadPopup(false);
-        await fetchCategories();
-      } catch (err) {
-        console.error("Error uploading file", err);
-        alert("Error uploading file.");
-      }
-    };
-  
-    const handleEdit = () => {
-      setIsEditing(true);
-      setEditContent("");
+  const handleFileChange = (event) => {
+    setUploadedFile(event.target.files[0]);
+  };
+
+  const handleUploadSubmit = async (event) => {
+    event.preventDefault();
+    if (!uploadedFile || !uploadDomain || !uploadFileName) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    try {
+      await uploadDraft(uploadedFile, uploadDomain, uploadFileName);
+      setShowUploadPopup(false);
+      await fetchCategories();
+    } catch (err) {
+      console.error("Error uploading file", err);
+      alert("Error uploading file.");
+    }
+  };
+
+  const handleEdit = () => {
+    setIsEditing(true);
+    setEditContent("");
+    setPdfError(null);
+    setIsHtmlResponse(false);
+  };
+
+  const handleEditSubmit = async () => {
+    try {
+      setIsFetching(true);
       setPdfError(null);
       setIsHtmlResponse(false);
-    };
-  
-    const handleEditSubmit = async () => {
-      try {
-        setIsFetching(true);
-        setPdfError(null);
-        setIsHtmlResponse(false);
-  
-        // Store current content as previousContent
-        setPreviousContent(popupContent);
-  
-        // Define fileExtension at the start
-        const fileExtension = selectedOption.split(".").pop().toLowerCase();
-  
-        // Call editLegalDraft API
-        const response = await editLegalDraft(fileBlob, selectedDomain + selectedOption, editContent);
-        const contentType = response.headers["content-type"] || "application/octet-stream";
-  
-        if (fileExtension === "pdf") {
-          if (contentType.includes("text/html")) {
-            // Handle HTML response
-            const htmlText = await new Response(response.data).text();
-            console.log("HTML Response:", htmlText);
-            setPopupContent(htmlText);
-            setIsHtmlResponse(true);
-            // Do not update fileBlob to keep the original PDF downloadable
-          } else if (contentType === "application/pdf") {
-            // Handle valid PDF response
-            const updatedBlob = new Blob([response.data], { type: contentType });
-            setFileBlob(updatedBlob);
-            const url = URL.createObjectURL(updatedBlob);
-            console.log("Updated PDF Blob URL:", url);
-            setPopupContent(url);
-          } else {
-            throw new Error(`Unexpected content-type: ${contentType}`);
-          }
-        } else if (["txt", "html"].includes(fileExtension)) {
+
+      setPreviousContent(popupContent);
+
+      const fileExtension = selectedOption.split(".").pop().toLowerCase();
+
+      const response = await editLegalDraft(fileBlob, selectedDomain + selectedOption, editContent);
+      const contentType = response.headers["content-type"] || "application/octet-stream";
+
+      if (fileExtension === "pdf") {
+        if (contentType.includes("text/html")) {
+          const htmlText = await new Response(response.data).text();
+          setPopupContent(htmlText);
+          setIsHtmlResponse(true);
+        } else if (contentType === "application/pdf") {
           const updatedBlob = new Blob([response.data], { type: contentType });
           setFileBlob(updatedBlob);
-          const reader = new FileReader();
-          reader.onload = () => {
-            setPopupContent(reader.result);
-          };
-          reader.readAsText(updatedBlob);
-        } else if (fileExtension === "docx") {
-          const updatedBlob = new Blob([response.data], { type: contentType });
-          setFileBlob(updatedBlob);
-          const arrayBuffer = await updatedBlob.arrayBuffer();
-          const result = await mammoth.convertToHtml({ arrayBuffer });
-          setPopupContent(result.value);
+          const url = URL.createObjectURL(updatedBlob);
+          setPopupContent(url);
         } else {
-          setPopupContent("Updated content cannot be previewed.");
+          throw new Error(`Unexpected content-type: ${contentType}`);
         }
-      } catch (err) {
-        console.error("Error updating document:", err);
-        setPdfError(`Failed to update document: ${err.message}`);
-        setPopupContent(previousContent); // Revert to previous content
-      } finally {
-        setIsFetching(false);
-        setIsEditing(true);
+      } else if (["txt", "html"].includes(fileExtension)) {
+        const updatedBlob = new Blob([response.data], { type: contentType });
+        setFileBlob(updatedBlob);
+        const reader = new FileReader();
+        reader.onload = () => {
+          setPopupContent(reader.result);
+        };
+        reader.readAsText(updatedBlob);
+      } else if (fileExtension === "docx") {
+        const updatedBlob = new Blob([response.data], { type: contentType });
+        setFileBlob(updatedBlob);
+        const arrayBuffer = await updatedBlob.arrayBuffer();
+        const result = await mammoth.convertToHtml({ arrayBuffer });
+        setPopupContent(result.value);
+      } else {
+        setPopupContent("Updated content cannot be previewed.");
       }
-    };
-  
-    const handleCancelEdit = () => {
-      setIsEditing(false);
+    } catch (err) {
+      console.error("Error updating document:", err);
+      setPdfError(`Failed to update document: ${err.message}`);
       setPopupContent(previousContent);
-      setEditContent("");
-      setPdfError(null);
-      setIsHtmlResponse(false);
-    };
-  
-    const onDocumentLoadSuccessCurrent = ({ numPages }) => {
-      setNumPagesCurrent(numPages);
-      setPdfError(null);
-    };
-  
-    const onDocumentLoadSuccessPrevious = ({ numPages }) => {
-      setNumPagesPrevious(numPages);
-    };
-  
-    const onDocumentLoadError = (error) => {
-      console.error("PDF Load Error:", error);
-      setPdfError("Failed to load PDF file.");
-    };
-  
-    return (
-      <div className={styles.container}>
-        <div className={styles.hero}>
+    } finally {
+      setIsFetching(false);
+      setIsEditing(true);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setPopupContent(previousContent);
+    setEditContent("");
+    setPdfError(null);
+    setIsHtmlResponse(false);
+  };
+
+  const onDocumentLoadSuccessCurrent = ({ numPages }) => {
+    setNumPagesCurrent(numPages);
+    setPdfError(null);
+  };
+
+  const onDocumentLoadSuccessPrevious = ({ numPages }) => {
+    setNumPagesPrevious(numPages);
+  };
+
+  const onDocumentLoadError = (error) => {
+    console.error("PDF Load Error:", error);
+    setPdfError("Failed to load PDF file.");
+  };
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.hero}>
+        <img
+          src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80"
+          alt="Legal Drafting Header"
+          className={styles.heroImage}
+        />
+        <div className={styles.heroContent}>
           <h1>AI-Powered Legal Drafting</h1>
-          <p>Generate accurate legal documents in seconds. Choose a domain to get started.</p>
+          <p>Craft precise legal documents with ease. Select a domain to begin.</p>
           <button className={styles.uploadButton} onClick={() => setShowUploadPopup(true)}>
-            Upload Draft
+            <i className="fas fa-upload"></i> Upload Draft
           </button>
         </div>
-  
-        <div className={styles.sharedWidthContainer}>
-          <div className={styles.dropdownRow}>
-            <select
-              id="domainDropdown"
-              value={selectedDomain}
-              onChange={handleDomainChange}
-              className={styles.dropdown}
-            >
-              <option value="" disabled>Select a Domain</option>
-              {categories.map((domain) => (
-                <option key={domain} value={domain}>{domain}</option>
-              ))}
-            </select>
-  
-            <Link to="/custom-draft" className={styles.link}>
-              <button className={styles.customButton}>+ Custom</button>
-            </Link>
-          </div>
-  
-          {selectedDomain && (
-            <div className={styles.listContainer}>
-              {options.length === 0 ? (
-                <p className={styles.emptyState}>No templates available for this domain.</p>
-              ) : (
-                <ul className={styles.list}>
-                  {options.map((option) => (
-                    <li key={option} className={styles.listItem}>
-                      <span>{option}</span>
-                      <div>
-                        <button className={styles.sendButton} onClick={() => handlePreview(option)}>
-                          Preview
-                        </button>
-                        <button
-                          className={styles.downloadButton}
-                          onClick={() => handleDownload(option)}
-                          title="Download"
-                        >
-                          ⬇
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+      </div>
+
+      <div className={styles.sharedWidthContainer}>
+        <div className={styles.dropdownRow}>
+          <select
+            id="domainDropdown"
+            value={selectedDomain}
+            onChange={handleDomainChange}
+            className={styles.dropdown}
+          >
+            <option value="" disabled>Select a Domain</option>
+            {categories.map((domain) => (
+              <option key={domain} value={domain}>{domain}</option>
+            ))}
+          </select>
+
+          <Link to="/custom-draft" className={styles.link}>
+            <button className={styles.customButton}>
+              <i className="fas fa-plus"></i> Custom Draft
+            </button>
+          </Link>
         </div>
-  
-        {showUploadPopup && (
-          <div className={styles.popupOverlay}>
-            <div className={styles.popup}>
-              <div className={styles.popupHeader}>
-                <span className={styles.popupTitle}>Upload Draft</span>
-                <button className={styles.closeButton} onClick={() => setShowUploadPopup(false)}>
-                  ✖
-                </button>
-              </div>
-              <form className={styles.uploadForm} onSubmit={handleUploadSubmit}>
-                <input type="file" onChange={handleFileChange} className={styles.fileInput} />
-                <input
-                  type="text"
-                  placeholder="Domain Name"
-                  value={uploadDomain}
-                  onChange={(e) => setUploadDomain(e.target.value)}
-                  className={styles.textInput}
-                />
-                <input
-                  type="text"
-                  placeholder="File Name"
-                  value={uploadFileName}
-                  onChange={(e) => setUploadFileName(e.target.value)}
-                  className={styles.textInput}
-                />
-                <button type="submit" className={styles.uploadButton}>Upload</button>
-              </form>
-            </div>
+
+        {selectedDomain && (
+          <div className={styles.listContainer}>
+            {options.length === 0 ? (
+              <p className={styles.emptyState}>No templates available for this domain.</p>
+            ) : (
+              <ul className={styles.list}>
+                {options.map((option) => (
+                  <li key={option} className={styles.listItem}>
+                    <span><i className="fas fa-file-alt"></i> {option}</span>
+                    <div className={styles.buttonGroup}>
+                      <button className={styles.sendButton} onClick={() => handlePreview(option)}>
+                        <i className="fas fa-eye"></i> Preview
+                      </button>
+                      <button
+                        className={styles.downloadButton}
+                        onClick={() => handleDownload(option)}
+                        title="Download"
+                      >
+                        <i className="fas fa-download"></i>
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
-  
-        {showPopup && (
-          <div className={styles.popupOverlay}>
-            <div className={styles.popup} style={{ width: isEditing ? "80%" : "60%" }}>
-              <div className={styles.popupHeader}>
-                <span className={styles.popupTitle}>
-                  {selectedDomain.replace("_", " ").toUpperCase()} --{" "}
-                  {selectedOption.replace("_", " ").toUpperCase()}
-                </span>
-                <button
-                  className={styles.closeButton}
-                  onClick={() => {
-                    // Revoke Blob URLs when closing popup
-                    if (popupContent && fileType === "pdf" && !isHtmlResponse) {
-                      URL.revokeObjectURL(popupContent);
-                    }
-                    if (previousContent && fileType === "pdf") {
-                      URL.revokeObjectURL(previousContent);
-                    }
-                    setShowPopup(false);
-                    setPopupContent(null);
-                    setPreviousContent(null);
-                    setPdfError(null);
-                    setIsHtmlResponse(false);
-                  }}
-                >
-                  ✖
-                </button>
-              </div>
-              <div className={isEditing ? styles.editContainer : styles.popupContent}>
-                <div className={isEditing ? styles.contentSection : ""}>
+      </div>
+
+      {showUploadPopup && (
+        <div className={styles.popupOverlay}>
+          <div className={styles.popup}>
+            <div className={styles.popupHeader}>
+              <span className={styles.popupTitle}>
+                <i className="fas fa-upload"></i> Upload Draft
+              </span>
+              <button className={styles.closeButton} onClick={() => setShowUploadPopup(false)}>
+                <i className="fas fa-times"></i>
+              </button>
+            </div>
+            <form className={styles.uploadForm} onSubmit={handleUploadSubmit}>
+              <input type="file" onChange={handleFileChange} className={styles.fileInput} />
+              <input
+                type="text"
+                placeholder="Domain Name"
+                value={uploadDomain}
+                onChange={(e) => setUploadDomain(e.target.value)}
+                className={styles.textInput}
+              />
+              <input
+                type="text"
+                placeholder="File Name"
+                value={uploadFileName}
+                onChange={(e) => setUploadFileName(e.target.value)}
+                className={styles.textInput}
+              />
+              <button type="submit" className={styles.uploadButton}>
+                <i className="fas fa-upload"></i> Upload
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showPopup && (
+        <div className={styles.popupOverlay}>
+          <div className={styles.popup}>
+            <div className={styles.popupHeader}>
+              <span className={styles.popupTitle}>
+                <i className="fas fa-folder"></i> {selectedDomain.replace("_", " ").toUpperCase()} --{" "}
+                {selectedOption.replace("_", " ").toUpperCase()}
+              </span>
+              <button
+                className={styles.closeButton}
+                onClick={() => {
+                  if (popupContent && fileType === "pdf" && !isHtmlResponse) {
+                    URL.revokeObjectURL(popupContent);
+                  }
+                  if (previousContent && fileType === "pdf") {
+                    URL.revokeObjectURL(previousContent);
+                  }
+                  setShowPopup(false);
+                  setPopupContent(null);
+                  setPreviousContent(null);
+                  setPdfError(null);
+                  setIsHtmlResponse(false);
+                }}
+              >
+                <i className="fas fa-times"></i>
+              </button>
+            </div>
+            <div className={styles.popupContent}>
+              {isEditing ? (
+                <div className={styles.editContainer}>
+                  <div className={styles.contentSection}>
+                    {isFetching ? (
+                      <div className={styles.loader}></div>
+                    ) : pdfError ? (
+                      <p className={styles.errorMessage}>
+                        <i className="fas fa-exclamation-circle"></i> {pdfError}
+                      </p>
+                    ) : fileType === "pdf" && popupContent && !isHtmlResponse ? (
+                      <div className={styles.contentWrapper}>
+                        <Document
+                          file={popupContent}
+                          onLoadSuccess={onDocumentLoadSuccessCurrent}
+                          onLoadError={onDocumentLoadError}
+                        >
+                          {numPagesCurrent &&
+                            Array.from(new Array(numPagesCurrent), (el, index) => (
+                              <Page key={`page_${index + 1}`} pageNumber={index + 1} scale={1.0} />
+                            ))}
+                        </Document>
+                      </div>
+                    ) : fileType === "pdf" && isHtmlResponse ? (
+                      <div className={styles.contentWrapper} dangerouslySetInnerHTML={{ __html: popupContent }} />
+                    ) : fileType === "docx" && popupContent ? (
+                      <div className={styles.contentWrapper} dangerouslySetInnerHTML={{ __html: popupContent }} />
+                    ) : fileType === "xlsx" && popupContent ? (
+                      <div className={styles.contentWrapper} dangerouslySetInnerHTML={{ __html: popupContent }} />
+                    ) : popupContent ? (
+                      <div className={styles.contentWrapper} dangerouslySetInnerHTML={{ __html: popupContent }} />
+                    ) : (
+                      <p>Unable to display content.</p>
+                    )}
+                  </div>
+                  <div className={styles.editSection}>
+                    <textarea
+                      value={editContent}
+                      onChange={(e) => setEditContent(e.target.value)}
+                      className={styles.editTextarea}
+                      placeholder={fileType === "pdf" ? "Enter changes to generate new PDF..." : "Enter your changes here..."}
+                    />
+                    <div className={styles.buttonGroup}>
+                      <button onClick={handleEditSubmit} className={styles.submitButton}>
+                        <i className="fas fa-save"></i> Submit
+                      </button>
+                      <button onClick={handleCancelEdit} className={styles.cancelButton}>
+                        <i className="fas fa-times"></i> Cancel
+                      </button>
+                    </div>
+                    {previousContent && (
+                      <div className={styles.previousContentContainer}>
+                        <h4 className={styles.previousContentTitle}>
+                          <i className="fas fa-history"></i> Previous Content
+                        </h4>
+                        {fileType === "pdf" && !isHtmlResponse ? (
+                          <div className={styles.previousContentWrapper}>
+                            <Document
+                              file={previousContent}
+                              onLoadSuccess={onDocumentLoadSuccessPrevious}
+                              onLoadError={onDocumentLoadError}
+                            >
+                              {numPagesPrevious &&
+                                Array.from(new Array(numPagesPrevious), (el, index) => (
+                                  <Page key={`prev_page_${index + 1}`} pageNumber={index + 1} scale={0.5} />
+                                ))}
+                            </Document>
+                          </div>
+                        ) : (
+                          <div
+                            className={styles.previousContentWrapper}
+                            dangerouslySetInnerHTML={{ __html: previousContent }}
+                          />
+                        )}
+                      </div>
+                    )}
+                    {fileBlob && (
+                      <button className={styles.downloadButton} onClick={() => handleDownload()}>
+                        <i className="fas fa-download"></i> Download
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
                   {isFetching ? (
                     <div className={styles.loader}></div>
                   ) : pdfError ? (
-                    <p className={styles.errorMessage}>{pdfError}</p>
+                    <p className={styles.errorMessage}>
+                      <i className="fas fa-exclamation-circle"></i> {pdfError}
+                    </p>
                   ) : fileType === "pdf" && popupContent && !isHtmlResponse ? (
                     <div className={styles.contentWrapper}>
                       <Document
@@ -406,72 +493,24 @@ const LegalDrafting = () => {
                   ) : (
                     <p>Unable to display content.</p>
                   )}
-                </div>
-                {isEditing && (
-                  <div className={styles.editSection}>
-                    <textarea
-                      value={editContent}
-                      onChange={(e) => setEditContent(e.target.value)}
-                      className={styles.editTextarea}
-                      placeholder={fileType === "pdf" ? "Enter changes to generate new PDF..." : "Enter your changes here..."}
-                    />
-                    <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
-                      <button onClick={handleEditSubmit} className={styles.submitButton}>
-                        Submit
+                  {fileBlob && (
+                    <div className={styles.buttonGroup}>
+                      <button className={styles.downloadButton} onClick={() => handleDownload()}>
+                        <i className="fas fa-download"></i> Download
                       </button>
-                      <button onClick={handleCancelEdit} className={styles.downloadButton}>
-                        Cancel
+                      <button className={styles.editButton} onClick={handleEdit}>
+                        <i className="fas fa-edit"></i> Edit
                       </button>
                     </div>
-                    {previousContent && (
-                      <div className={styles.previousContentContainer}>
-                        <h4 className={styles.previousContentTitle}>Previous Content:</h4>
-                        {fileType === "pdf" && !isHtmlResponse ? (
-                          <div className={styles.previousContentWrapper}>
-                            <Document
-                              file={previousContent}
-                              onLoadSuccess={onDocumentLoadSuccessPrevious}
-                              onLoadError={onDocumentLoadError}
-                            >
-                              {numPagesPrevious &&
-                                Array.from(new Array(numPagesPrevious), (el, index) => (
-                                  <Page key={`prev_page_${index + 1}`} pageNumber={index + 1} scale={0.5} />
-                                ))}
-                            </Document>
-                          </div>
-                        ) : (
-                          <div
-                            className={styles.previousContentWrapper}
-                            dangerouslySetInnerHTML={{ __html: previousContent }}
-                          />
-                        )}
-                      </div>
-                    )}
-                    {fileBlob && (
-                      <div style={{ marginTop: "10px" }}>
-                        <button className={styles.downloadButton} onClick={() => handleDownload()}>
-                          Download
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-                {!isEditing && fileBlob && (
-                  <div>
-                    <button className={styles.downloadButton} onClick={() => handleDownload()}>
-                      Download
-                    </button>
-                    <button className={styles.editButton} onClick={handleEdit}>
-                      Edit
-                    </button>
-                  </div>
-                )}
-              </div>
+                  )}
+                </>
+              )}
             </div>
           </div>
-        )}
-      </div>
-    );
-  };
-  
-  export default LegalDrafting;
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default LegalDrafting;
