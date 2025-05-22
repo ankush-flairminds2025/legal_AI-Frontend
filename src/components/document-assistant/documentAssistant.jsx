@@ -1,3 +1,4 @@
+// DocumentAssistantPage.jsx
 import styles from "./documentAssistant.module.css";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud, Settings } from "lucide-react";
@@ -21,6 +22,14 @@ const DocumentAssistantPage = () => {
   const [faqClicked, setFaqClicked] = useState(false);
   const [FAQS, setFAQS] = useState({ document: [] });
   const chatBoxRef = useRef(null);
+
+  // Mapping of action names to preset_prompt values
+  const actionToPresetPrompt = {
+    "Summary": "summary",
+    "Intent": "intent",
+    "Legal Analysis": "legal_analysis",
+    "Cross Examination": "cross_exam_prompts",
+  };
 
   const onDrop = useCallback(async (acceptedFiles) => {
     if (acceptedFiles.length) {
@@ -53,8 +62,8 @@ const DocumentAssistantPage = () => {
     multiple: false,
   });
 
-  const sendMessage = async () => {
-    if (input.trim() === "") return;
+  const sendMessage = async (presetPrompt = null, interviewer = null, interviewee = null) => {
+    if (input.trim() === "" && !presetPrompt) return;
     if (!file) {
       setMessages([...messages, { text: "Please upload a file to start Document-Based QA.", type: "bot" }]);
       return;
@@ -66,7 +75,7 @@ const DocumentAssistantPage = () => {
     setFaqClicked(false);
     setFlag(true);
     try {
-      const response = await legalBot(input, flag, sessionId, file);
+      const response = await legalBot(input, true, sessionId, file, presetPrompt, interviewer, interviewee);
       const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
       setSessionId(response.data.session_id);
       setMessages([...newMessages, { text: botResponse, type: "bot", timestamp: new Date().toLocaleTimeString() }]);
@@ -108,8 +117,25 @@ const DocumentAssistantPage = () => {
   };
 
   const handleActionClick = (action) => {
-    setInput(`Perform ${action} on the document`);
-    sendMessage();
+    const presetPrompt = actionToPresetPrompt[action];
+    if (action === "Cross Examination") {
+      // Prompt user for interviewer and interviewee
+      const interviewer = window.prompt("Enter the Interviewer (e.g., Prosecution):");
+      if (!interviewer) {
+        setMessages([...messages, { text: "Interviewer input is required for Cross Examination.", type: "bot" }]);
+        return;
+      }
+      const interviewee = window.prompt("Enter the Interviewee (e.g., Witness):");
+      if (!interviewee) {
+        setMessages([...messages, { text: "Interviewee input is required for Cross Examination.", type: "bot" }]);
+        return;
+      }
+      setInput(`Perform ${action} on the document`);
+      sendMessage(presetPrompt, interviewer, interviewee);
+    } else {
+      setInput(`Perform ${action} on the document`);
+      sendMessage(presetPrompt);
+    }
   };
 
   useEffect(() => {
@@ -128,7 +154,6 @@ const DocumentAssistantPage = () => {
         <Settings className={styles.settingsIcon} />
       </header>
       <div className={styles.main}>
-        {/* Left Sidebar: FAQs */}
         <div className={styles.sidebar}>
           <div className={styles.sidebarHeader}>
             <h2 className={styles.sidebarTitle}>FAQs</h2>
@@ -160,7 +185,6 @@ const DocumentAssistantPage = () => {
             </div>
           )}
         </div>
-        {/* Main Content: Dropzone and Chat */}
         <div className={styles.content}>
           <div
             {...getRootProps()}
@@ -223,7 +247,7 @@ const DocumentAssistantPage = () => {
               onKeyPress={(e) => e.key === "Enter" && sendMessage()}
             />
             <button
-              onClick={sendMessage}
+              onClick={() => sendMessage()}
               disabled={loading || !file || fileLoading}
               className={styles.sendButton}
             >
@@ -231,7 +255,6 @@ const DocumentAssistantPage = () => {
             </button>
           </div>
         </div>
-        {/* Right Sidebar: Action Buttons */}
         <div className={styles.sidebar}>
           <h2 className={styles.sidebarTitle}>Actions</h2>
           <div className={styles.actionButtons}>
@@ -253,9 +276,6 @@ const DocumentAssistantPage = () => {
           </div>
         </div>
       </div>
-      {/* <footer className={styles.footer}>
-        <p className={styles.footerText}>Powered by xAI © 2025</p>
-      </footer> */}
     </div>
   );
 };

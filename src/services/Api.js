@@ -102,7 +102,7 @@ export const analysis = (file,value) => {
 }
 
 // Legal Bot
-export const legalBot = (input,flag,sessionId,file) => {
+export const legalBot = (input,flag, sessionId, file, presetPrompt, interviewer, interviewee) => {
     const formData = new FormData();
     formData.append("question", input);
     formData.append("with_file", flag);
@@ -112,6 +112,16 @@ export const legalBot = (input,flag,sessionId,file) => {
     
     if (file) {
         formData.append("file", file);
+    }
+    if (presetPrompt) {
+    formData.append('preset_prompt', presetPrompt);
+  }
+    else {
+      formData.append('preset_prompt', '');
+    }
+    if (presetPrompt === 'cross_exam_prompts' && interviewer && interviewee) {
+      formData.append('interviewer', interviewer);
+      formData.append('interviewee', interviewee);
     }
 
     const response =  axios.post(
