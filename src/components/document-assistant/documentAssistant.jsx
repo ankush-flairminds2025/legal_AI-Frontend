@@ -1,13 +1,15 @@
 import styles from "./documentAssistant.module.css";
 import { useDropzone } from "react-dropzone";
-import { UploadCloud } from "lucide-react";
+import { UploadCloud, Settings } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { clearHistoryAPI, legalBot, suggestions } from "../../services/api";
 
 const DocumentAssistantPage = () => {
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState([
+    { text: "Welcome! Upload a document to start asking questions or try one of the FAQs on the left.", type: "bot" }
+  ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [fileLoading, setFileLoading] = useState(false);
@@ -28,14 +30,18 @@ const DocumentAssistantPage = () => {
       try {
         const response = await suggestions(uploadedFile);
         setFAQS({ document: response.data.faqs || [] });
+        setMessages([
+          ...messages,
+          { text: `Document "${uploadedFile.name}" uploaded successfully! Ask a question or select an FAQ to begin.`, type: "bot" }
+        ]);
       } catch (error) {
         console.error("Error fetching suggestions:", error);
-        alert("Failed to fetch document FAQs.");
+        setMessages([...messages, { text: "Failed to fetch document FAQs. Please try again.", type: "bot" }]);
       } finally {
         setFileLoading(false);
       }
     }
-  }, []);
+  }, [messages]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -53,7 +59,7 @@ const DocumentAssistantPage = () => {
       setMessages([...messages, { text: "Please upload a file to start Document-Based QA.", type: "bot" }]);
       return;
     }
-    const newMessages = [...messages, { text: input, type: "user" }];
+    const newMessages = [...messages, { text: input, type: "user", timestamp: new Date().toLocaleTimeString() }];
     setMessages(newMessages);
     setInput("");
     setLoading(true);
@@ -63,10 +69,10 @@ const DocumentAssistantPage = () => {
       const response = await legalBot(input, flag, sessionId, file);
       const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
       setSessionId(response.data.session_id);
-      setMessages([...newMessages, { text: botResponse, type: "bot" }]);
+      setMessages([...newMessages, { text: botResponse, type: "bot", timestamp: new Date().toLocaleTimeString() }]);
     } catch (error) {
       console.error("Error fetching response:", error);
-      setMessages([...newMessages, { text: "Error retrieving response. Please try again.", type: "bot" }]);
+      setMessages([...newMessages, { text: "Error retrieving response. Please try again.", type: "bot", timestamp: new Date().toLocaleTimeString() }]);
     } finally {
       setLoading(false);
     }
@@ -76,7 +82,7 @@ const DocumentAssistantPage = () => {
     if (!sessionId) return;
     try {
       await clearHistoryAPI(sessionId, flag);
-      setMessages([]);
+      setMessages([{ text: "Welcome! Upload a document to start asking questions or try one of the FAQs on the left.", type: "bot" }]);
       setFile(null);
       setSessionId(null);
       setInput("");
@@ -85,7 +91,7 @@ const DocumentAssistantPage = () => {
       setShowFAQs(true);
     } catch (error) {
       console.error("Error clearing history:", error);
-      alert("Could not clear history. Please try again.");
+      setMessages([...messages, { text: "Could not clear history. Please try again.", type: "bot" }]);
     }
   };
 
@@ -98,6 +104,7 @@ const DocumentAssistantPage = () => {
       setAnimateOut(false);
       setFaqClicked(false);
     }, 500);
+    sendMessage();
   };
 
   const handleActionClick = (action) => {
@@ -113,10 +120,13 @@ const DocumentAssistantPage = () => {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>Document Assistant</h1>
-        <p className={styles.subtitle}>Upload documents and leverage AI to analyze and interact with your content</p>
-      </div>
+      <header className={styles.header}>
+        <div className={styles.headerContent}>
+          <h1 className={styles.title}>Document Assistant</h1>
+          <p className={styles.subtitle}>Upload documents and leverage AI to analyze and interact with your content</p>
+        </div>
+        <Settings className={styles.settingsIcon} />
+      </header>
       <div className={styles.main}>
         {/* Left Sidebar: FAQs */}
         <div className={styles.sidebar}>
@@ -130,7 +140,7 @@ const DocumentAssistantPage = () => {
               {showFAQs ? "Hide" : "Show"}
             </button>
           </div>
-          {(
+          {showFAQs && (
             <div className={`${styles.faqList} ${animateOut ? styles.suckOut : ''}`}>
               {FAQS.document.length > 0 ? (
                 <ul>
@@ -140,7 +150,7 @@ const DocumentAssistantPage = () => {
                       className={styles.faqItem}
                       onClick={() => handleFAQClick(question)}
                     >
-                      {question}
+                      <span className={styles.faqIcon}>❓</span> {question}
                     </li>
                   ))}
                 </ul>
@@ -154,14 +164,13 @@ const DocumentAssistantPage = () => {
         <div className={styles.content}>
           <div
             {...getRootProps()}
-            className={`${styles.dropzone} ${isDragActive ? styles.dropzoneActive : ''}`}
+            className={`${styles.dropzone} ${isDragActive ? styles.dropzoneActive : ''} ${file ? styles.dropzoneCompact : ''}`}
           >
             <input {...getInputProps()} />
             <UploadCloud className={styles.uploadIcon} />
             <p className={styles.dropzoneText}>
-              Drag & drop a document or click to upload (PDF, DOC, DOCX)
+              {file ? `Uploaded: ${file.name}` : "Drag & drop a document or click to upload (PDF, DOC, DOCX)"}
             </p>
-            {file && <p className={styles.fileName}>{file.name}</p>}
           </div>
           <div className={styles.chatHeader}>
             <h2 className={styles.chatTitle}>Chat</h2>
@@ -176,26 +185,30 @@ const DocumentAssistantPage = () => {
           <div ref={chatBoxRef} className={styles.chatBox}>
             {fileLoading && (
               <div className={styles.loader}>
-                <span className={styles.dot}></span>
-                <span className={styles.dot}></span>
-                <span className={styles.dot}></span>
+                <div className={styles.spinner}></div>
+                <p className={styles.loaderText}>Processing document...</p>
               </div>
             )}
             {messages.map((msg, index) => (
               <div
                 key={index}
                 className={`${styles.message} ${
-                  msg.type === 'user' ? styles.userMessage : styles.botMessage
-                }`}
+                  msg.type === "user" ? styles.userMessage : styles.botMessage
+                } ${styles.messageFadeIn}`}
               >
-                {msg.type === 'bot' ? <ReactMarkdown>{msg.text}</ReactMarkdown> : msg.text}
+                <div className={styles.messageAvatar}>
+                  {msg.type === "user" ? "👤" : "🤖"}
+                </div>
+                <div className={styles.messageContent}>
+                  {msg.type === "bot" ? <ReactMarkdown>{msg.text}</ReactMarkdown> : msg.text}
+                  <span className={styles.messageTimestamp}>{msg.timestamp}</span>
+                </div>
               </div>
             ))}
             {loading && (
               <div className={styles.loader}>
-                <span className={styles.dot}></span>
-                <span className={styles.dot}></span>
-                <span className={styles.dot}></span>
+                <div className={styles.spinner}></div>
+                <p className={styles.loaderText}>Fetching response...</p>
               </div>
             )}
           </div>
@@ -207,6 +220,7 @@ const DocumentAssistantPage = () => {
               placeholder="Ask your question..."
               disabled={loading || fileLoading}
               className={styles.input}
+              onKeyPress={(e) => e.key === "Enter" && sendMessage()}
             />
             <button
               onClick={sendMessage}
@@ -221,19 +235,27 @@ const DocumentAssistantPage = () => {
         <div className={styles.sidebar}>
           <h2 className={styles.sidebarTitle}>Actions</h2>
           <div className={styles.actionButtons}>
-            {['Summary', 'Intent', 'Legal Analysis', 'Cross Examination'].map((action) => (
+            {[
+              { name: "Summary", icon: "📝" },
+              { name: "Intent", icon: "🎯" },
+              { name: "Legal Analysis", icon: "⚖️" },
+              { name: "Cross Examination", icon: "❓" },
+            ].map((action) => (
               <button
-                key={action}
-                onClick={() => handleActionClick(action)}
+                key={action.name}
+                onClick={() => handleActionClick(action.name)}
                 disabled={!file || fileLoading}
                 className={styles.actionButton}
               >
-                {action}
+                <span className={styles.actionIcon}>{action.icon}</span> {action.name}
               </button>
             ))}
           </div>
         </div>
       </div>
+      {/* <footer className={styles.footer}>
+        <p className={styles.footerText}>Powered by xAI © 2025</p>
+      </footer> */}
     </div>
   );
 };
