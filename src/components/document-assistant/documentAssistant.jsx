@@ -14,7 +14,7 @@ const DocumentAssistantPage = () => {
   const [loading, setLoading] = useState(false);
   const [fileLoading, setFileLoading] = useState(false);
   const [file, setFile] = useState(null);
-  const [flag, setFlag] = useState(true);
+  const [flag, setFlag] = useState(false);
   const [sessionId, setSessionId] = useState(null);
   const [showFAQs, setShowFAQs] = useState(true);
   const [animateOut, setAnimateOut] = useState(false);
@@ -64,9 +64,9 @@ const DocumentAssistantPage = () => {
     setInput("");
     setLoading(true);
     setFaqClicked(false);
-    
+    setFlag(true);
     try {
-      const response = await legalBot(input, true, sessionId, file);
+      const response = await legalBot(input, flag, sessionId, file);
       const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
       setSessionId(response.data.session_id);
       setMessages([...newMessages, { text: botResponse, type: "bot", timestamp: new Date().toLocaleTimeString() }]);
@@ -143,7 +143,7 @@ const DocumentAssistantPage = () => {
           {showFAQs && (
             <div className={`${styles.faqList} ${animateOut ? styles.suckOut : ''}`}>
               {FAQS.document.length > 0 ? (
-                <ul>
+                <ul className={styles.faqScroll}>
                   {FAQS.document.map((question, index) => (
                     <li
                       key={index}
