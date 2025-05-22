@@ -159,6 +159,7 @@
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.3s ease;
+  z-index: 10;
 }
 
 .sendButton:hover {
@@ -180,16 +181,20 @@
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.3s ease;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .downloadButton:hover {
   background: #f59e0b;
-  color: #1e40af;
+  color: #ffffff;
   transform: translateY(-2px);
 }
 
 .downloadButton i {
-  margin-right: 8px;
+  font-size: 1rem;
 }
 
 .loader {
@@ -243,6 +248,7 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   transform: scale(0.95);
   animation: popupScale 0.3s ease forwards;
+  position: relative;
 }
 
 @keyframes popupScale {
@@ -256,6 +262,7 @@
   border-bottom: 1px solid #e5e7eb;
   padding-bottom: 12px;
   margin-bottom: 15px;
+  z-index: 20;
 }
 
 .popupTitle {
@@ -269,16 +276,29 @@
 }
 
 .closeButton {
-  background: none;
+  background: #e5e7eb;
   border: none;
-  font-size: 1.5rem;
+  padding: 8px;
+  font-size: 1.2rem;
   cursor: pointer;
-  color: red;
+  color: #1e40af;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
 }
 
 .closeButton:hover {
-  color: rgb(255, 255, 255);
-  background-color: red;
+  background: #1e40af;
+  color: #ffffff;
+}
+
+.closeButton i {
+  font-size: 1.2rem;
 }
 
 .popupContent {
@@ -363,6 +383,7 @@
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.3s ease;
+  z-index: 10;
 }
 
 .submitButton:hover {
@@ -384,6 +405,7 @@
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.3s ease;
+  z-index: 10;
 }
 
 .cancelButton:hover {
@@ -400,9 +422,10 @@
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   padding: 15px;
-  max-height: 150px;
+  max-height: 250px;
   background-color: #f9fafb;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .previousContentWrapper {
@@ -410,7 +433,22 @@
   padding: 10px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  overflow: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #1e40af #e5e7eb;
+}
+
+.previousContentWrapper::-webkit-scrollbar {
+  width: 8px;
+}
+
+.previousContentWrapper::-webkit-scrollbar-track {
+  background: #e5e7eb;
+}
+
+.previousContentWrapper::-webkit-scrollbar-thumb {
+  background: #1e40af;
+  border-radius: 4px;
 }
 
 .previousContentTitle {
@@ -434,6 +472,7 @@
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.3s ease;
+  z-index: 10;
 }
 
 .editButton:hover {
@@ -490,6 +529,7 @@
   cursor: pointer;
   border-radius: 8px;
   transition: all 0.3s ease;
+  z-index: 10;
 }
 
 .uploadButton:hover {
@@ -507,6 +547,7 @@
   gap: 10px;
   margin-top: 15px;
   flex-wrap: wrap;
+  z-index: 10;
 }
 
 /* Responsive Design */
@@ -575,6 +616,10 @@
   .buttonGroup {
     justify-content: center;
   }
+
+  .previousContentContainer {
+    max-height: 150px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -604,5 +649,15 @@
 
   .editTextarea {
     height: 120px;
+  }
+
+  .closeButton {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+  }
+
+  .previousContentContainer {
+    max-height: 120px;
   }
 }

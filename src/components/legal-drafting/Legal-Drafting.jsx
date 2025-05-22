@@ -2,13 +2,13 @@ import { useState, useEffect } from "react";
 import styles from "./Legal-Drafting.module.css";
 import { Link } from "react-router-dom";
 import { draftDocumentList, uploadDraft, retrieveDraft, editLegalDraft } from "../../services/api";
-import mammoth from "mammoth"; // For DOCX
-import * as XLSX from "xlsx"; // For XLSX
-import { Document, Page, pdfjs } from "react-pdf"; // For PDF
-import "react-pdf/dist/esm/Page/AnnotationLayer.css"; // Required for react-pdf
+import mammoth from "mammoth";
+import * as XLSX from "xlsx";
+import { Document, Page, pdfjs } from "react-pdf";
+import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 import "react-pdf/dist/esm/Page/TextLayer.css";
 
-// Set PDF.js worker source (required for react-pdf)
+// Set PDF.js worker source
 pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 const LegalDrafting = () => {
@@ -305,7 +305,7 @@ const LegalDrafting = () => {
                         onClick={() => handleDownload(option)}
                         title="Download"
                       >
-                        <i className="fas fa-download"></i>
+                        <i className="fas fa-download"></i> Download
                       </button>
                     </div>
                   </li>
@@ -324,7 +324,7 @@ const LegalDrafting = () => {
                 <i className="fas fa-upload"></i> Upload Draft
               </span>
               <button className={styles.closeButton} onClick={() => setShowUploadPopup(false)}>
-                <i className="fas fa-times"></i>
+                <i className="fas fa-times"></i> X
               </button>
             </div>
             <form className={styles.uploadForm} onSubmit={handleUploadSubmit}>
@@ -375,7 +375,7 @@ const LegalDrafting = () => {
                   setIsHtmlResponse(false);
                 }}
               >
-                <i className="fas fa-times"></i>
+                <i className="fas fa-times"></i> X
               </button>
             </div>
             <div className={styles.popupContent}>
@@ -498,7 +498,7 @@ const LegalDrafting = () => {
                       <button className={styles.downloadButton} onClick={() => handleDownload()}>
                         <i className="fas fa-download"></i> Download
                       </button>
-                      <button className={styles.editButton} onClick={handleEdit}>
+                      <button className={styles.editButton} onClick={() => handleEdit()}>
                         <i className="fas fa-edit"></i> Edit
                       </button>
                     </div>
