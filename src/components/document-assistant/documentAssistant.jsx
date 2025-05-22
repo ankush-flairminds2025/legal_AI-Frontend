@@ -13,33 +13,29 @@ const DocumentAssistantPage = () => {
   const [fileLoading, setFileLoading] = useState(false);
   const [file, setFile] = useState(null);
   const [flag, setFlag] = useState(false);
-  const chatBoxRef = useRef(null);
   const [sessionId, setSessionId] = useState(null);
   const [showFAQs, setShowFAQs] = useState(true);
   const [animateOut, setAnimateOut] = useState(false);
   const [faqClicked, setFaqClicked] = useState(false);
   const [FAQS, setFAQS] = useState({ document: [] });
+  const chatBoxRef = useRef(null);
 
-  const onDrop = useCallback(
-    async (acceptedFiles) => {
-      if (acceptedFiles.length) {
-        const uploadedFile = acceptedFiles[0];
-        setFile(uploadedFile);
-        setFileLoading(true);
-
-        try {
-          const response = await suggestions(uploadedFile);
-          setFAQS({ document: response.data.faqs || [] });
-        } catch (error) {
-          console.error("Error fetching suggestions:", error);
-          alert("Failed to fetch document FAQs.");
-        } finally {
-          setFileLoading(false);
-        }
+  const onDrop = useCallback(async (acceptedFiles) => {
+    if (acceptedFiles.length) {
+      const uploadedFile = acceptedFiles[0];
+      setFile(uploadedFile);
+      setFileLoading(true);
+      try {
+        const response = await suggestions(uploadedFile);
+        setFAQS({ document: response.data.faqs || [] });
+      } catch (error) {
+        console.error("Error fetching suggestions:", error);
+        alert("Failed to fetch document FAQs.");
+      } finally {
+        setFileLoading(false);
       }
-    },
-    []
-  );
+    }
+  }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -53,7 +49,6 @@ const DocumentAssistantPage = () => {
 
   const sendMessage = async () => {
     if (input.trim() === "") return;
-
     if (!file) {
       setMessages([...messages, { text: "Please upload a file to start Document-Based QA.", type: "bot" }]);
       return;
@@ -64,7 +59,6 @@ const DocumentAssistantPage = () => {
     setLoading(true);
     setFaqClicked(false);
     setShowFAQs(false);
-
     try {
       const response = await legalBot(input, flag, sessionId, file);
       const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
@@ -78,29 +72,8 @@ const DocumentAssistantPage = () => {
     }
   };
 
-  const changeType = async (type) => {
-    setShowFAQs(true);
-    if (sessionId) {
-      try {
-        await clearHistory();
-      } catch (error) {
-        console.error("Error clearing history on type switch:", error);
-        alert("Could not clear previous session. Proceeding anyway.");
-      }
-    }
-
-    setMessages([]);
-    setFlag(type === "document");
-    setFAQS({ document: [] });
-    setFile(null);
-    setSessionId(null);
-    setInput("");
-    setFileLoading(false);
-  };
-
   const clearHistory = async () => {
     if (!sessionId) return;
-
     try {
       await clearHistoryAPI(sessionId, flag);
       setMessages([]);
@@ -109,6 +82,7 @@ const DocumentAssistantPage = () => {
       setInput("");
       setFAQS({ document: [] });
       setFileLoading(false);
+      setShowFAQs(true);
     } catch (error) {
       console.error("Error clearing history:", error);
       alert("Could not clear history. Please try again.");
@@ -120,12 +94,15 @@ const DocumentAssistantPage = () => {
     setFaqClicked(true);
     setAnimateOut(true);
     setTimeout(() => {
-      if (faqClicked) {
-        setShowFAQs(true);
-      }
+      setShowFAQs(true);
       setAnimateOut(false);
       setFaqClicked(false);
-    }, 5000);
+    }, 500);
+  };
+
+  const handleActionClick = (action) => {
+    setInput(`Perform ${action} on the document`);
+    sendMessage();
   };
 
   useEffect(() => {
@@ -135,103 +112,127 @@ const DocumentAssistantPage = () => {
   }, [messages]);
 
   return (
-    <div className={styles.page}>
-      <section className={styles.hero}>
+    <div className={styles.container}>
+      <div className={styles.header}>
         <h1 className={styles.title}>Document Assistant</h1>
-        <p className={styles.subtitle}>Upload documents and let the AI help you handle all types of documents</p>
-      </section>
-
-      <div className={styles.card}>
-        <div className={styles.uploadCard}>
-          <div {...getRootProps()} className={`${styles.dropzone} ${isDragActive ? styles.active : ""}`}>
+        <p className={styles.subtitle}>Upload documents and leverage AI to analyze and interact with your content</p>
+      </div>
+      <div className={styles.main}>
+        {/* Left Sidebar: FAQs */}
+        <div className={styles.sidebar}>
+          <div className={styles.sidebarHeader}>
+            <h2 className={styles.sidebarTitle}>FAQs</h2>
+            <button
+              className={styles.toggleButton}
+              onClick={() => setShowFAQs(!showFAQs)}
+              aria-label={showFAQs ? "Hide FAQs" : "Show FAQs"}
+            >
+              {showFAQs ? "Hide" : "Show"}
+            </button>
+          </div>
+          {showFAQs && (
+            <div className={`${styles.faqList} ${animateOut ? styles.suckOut : ''}`}>
+              {FAQS.document.length > 0 ? (
+                <ul>
+                  {FAQS.document.map((question, index) => (
+                    <li
+                      key={index}
+                      className={styles.faqItem}
+                      onClick={() => handleFAQClick(question)}
+                    >
+                      {question}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.faqPlaceholder}>Upload a document to see FAQs</p>
+              )}
+            </div>
+          )}
+        </div>
+        {/* Main Content: Dropzone and Chat */}
+        <div className={styles.content}>
+          <div
+            {...getRootProps()}
+            className={`${styles.dropzone} ${isDragActive ? styles.dropzoneActive : ''}`}
+          >
             <input {...getInputProps()} />
-            <UploadCloud className={styles.icon} />
-            <p className={styles.dropText}>Drag & drop a document or click to upload. Please upload a PDF, TXT, MD, or HTML file.</p>
+            <UploadCloud className={styles.uploadIcon} />
+            <p className={styles.dropzoneText}>
+              Drag & drop a document or click to upload (PDF, DOC, DOCX)
+            </p>
             {file && <p className={styles.fileName}>{file.name}</p>}
           </div>
-        </div>
-        <div className={styles.actions}>
-          <button className={styles.clearButton} onClick={clearHistory}>
-            <FaRegTrashAlt />
-          </button>
-        </div>
-
-        <div className={styles.chatBox} ref={chatBoxRef}>
-          {fileLoading && (
-            <div className={styles.loader}>
-              <span className={styles.dot}></span>
-              <span className={styles.dot}></span>
-              <span className={styles.dot}></span>
-            </div>
-          )}
-          {showFAQs && !fileLoading && (
-            <div className={`${styles.faqSection} ${animateOut ? styles.suckOut : ""}`}>
-              <h3>Frequently Asked Questions</h3>
-              <ul>
-                {FAQS.document.map((question, index) => (
-                  <li key={index} onClick={() => handleFAQClick(question)}>
-                    {question}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {messages.map((msg, index) => (
-            <div
-              key={index}
-              className={`${styles.message} ${msg.type === "user" ? styles.userMessage : styles.botMessage}`}
-            >
-              {msg.type === "bot" ? <ReactMarkdown>{msg.text}</ReactMarkdown> : msg.text}
-            </div>
-          ))}
-          {loading && (
-            <div className={styles.loader}>
-              <span className={styles.dot}></span>
-              <span className={styles.dot}></span>
-              <span className={styles.dot}></span>
-            </div>
-          )}
-        </div>
-
-        <form
-          className={styles.chatInput}
-          onSubmit={(e) => {
-            e.preventDefault();
-            sendMessage();
-          }}
-        >
-          {!showFAQs && (
+          <div className={styles.chatHeader}>
+            <h2 className={styles.chatTitle}>Chat</h2>
             <button
-              className={styles.faqToggleBtn}
-              type="button"
-              onClick={() => {
-                setShowFAQs(true);
-                if (chatBoxRef.current) {
-                  try {
-                    chatBoxRef.current.scrollTop = 0;
-                  } catch (error) {
-                    console.error("Error scrolling chat box:", error);
-                  }
-                } else {
-                  console.warn("chatBoxRef.current is null or undefined");
-                }
-              }}
+              className={styles.clearButton}
+              onClick={clearHistory}
+              aria-label="Clear history"
             >
-              FAQs
+              <FaRegTrashAlt /> Clear
             </button>
-          )}
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask your legal question..."
-            disabled={loading || fileLoading}
-          />
-          <button type="submit" disabled={loading || !file || fileLoading}>
-            Send
-          </button>
-        </form>
-        {file && !fileLoading && <div className={styles.fileName}>{file.name}</div>}
+          </div>
+          <div ref={chatBoxRef} className={styles.chatBox}>
+            {fileLoading && (
+              <div className={styles.loader}>
+                <span className={styles.dot}></span>
+                <span className={styles.dot}></span>
+                <span className={styles.dot}></span>
+              </div>
+            )}
+            {messages.map((msg, index) => (
+              <div
+                key={index}
+                className={`${styles.message} ${
+                  msg.type === 'user' ? styles.userMessage : styles.botMessage
+                }`}
+              >
+                {msg.type === 'bot' ? <ReactMarkdown>{msg.text}</ReactMarkdown> : msg.text}
+              </div>
+            ))}
+            {loading && (
+              <div className={styles.loader}>
+                <span className={styles.dot}></span>
+                <span className={styles.dot}></span>
+                <span className={styles.dot}></span>
+              </div>
+            )}
+          </div>
+          <div className={styles.inputWrapper}>
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask your question..."
+              disabled={loading || fileLoading}
+              className={styles.input}
+            />
+            <button
+              onClick={sendMessage}
+              disabled={loading || !file || fileLoading}
+              className={styles.sendButton}
+            >
+              Send
+            </button>
+          </div>
+        </div>
+        {/* Right Sidebar: Action Buttons */}
+        <div className={styles.sidebar}>
+          <h2 className={styles.sidebarTitle}>Actions</h2>
+          <div className={styles.actionButtons}>
+            {['Summary', 'Intent', 'Legal Analysis', 'Cross Examination'].map((action) => (
+              <button
+                key={action}
+                onClick={() => handleActionClick(action)}
+                disabled={!file || fileLoading}
+                className={styles.actionButton}
+              >
+                {action}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
