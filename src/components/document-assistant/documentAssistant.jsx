@@ -151,7 +151,7 @@ const DocumentAssistantPage = () => {
           <h1 className={styles.title}>Document Assistant</h1>
           <p className={styles.subtitle}>Upload documents and leverage AI to analyze and interact with your content</p>
         </div>
-        <Settings className={styles.settingsIcon} />
+        {/* <Settings className={styles.settingsIcon} /> */}
       </header>
       <div className={styles.main}>
         <div className={styles.sidebar}>
