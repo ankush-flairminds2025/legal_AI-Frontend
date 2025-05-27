@@ -1,8 +1,9 @@
 import React, { useCallback, useState, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
-import { UploadCloud, X } from "lucide-react";
+import { UploadCloud, X, FileText } from "lucide-react";
 import { Collapse } from "antd";
 import { useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import { redlineComparator, contextualComparator, impactAnalysis } from "../../services/api";
 import styles from "./compareDocument.module.css";
 
@@ -50,7 +51,7 @@ const CompareDocumentPage = () => {
     }
   }, []);
 
-  const { getRootProps: getRootProps1, getInputProps: getInputProps1 } = useDropzone({
+  const { getRootProps: getRootProps1, getInputProps: getInputProps1, isDragActive: isDragActive1 } = useDropzone({
     onDrop: (files) => onDrop(files, 1),
     accept: {
       "application/pdf": [".pdf"],
@@ -60,7 +61,7 @@ const CompareDocumentPage = () => {
     multiple: false,
   });
 
-  const { getRootProps: getRootProps2, getInputProps: getInputProps2 } = useDropzone({
+  const { getRootProps: getRootProps2, getInputProps: getInputProps2, isDragActive: isDragActive2 } = useDropzone({
     onDrop: (files) => onDrop(files, 2),
     accept: {
       "application/pdf": [".pdf"],
@@ -126,173 +127,246 @@ const CompareDocumentPage = () => {
   return (
     <div className={styles.container}>
       <section className={styles.hero}>
-        <h1 className="text-4xl font-bold text-primary">
-          Document Comparator - {comparisonType.charAt(0).toUpperCase() + comparisonType.slice(1)}
-        </h1>
-        <p className="text-lg text-subtext mt-4">
-          Compare two legal documents with advanced contextual or redline analysis.
-        </p>
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <h1 className="text-5xl font-extrabold text-primary tracking-tight">
+            Document Comparator
+          </h1>
+          <p className="text-xl text-subtext mt-4 max-w-2xl mx-auto">
+            Seamlessly compare legal documents with advanced {comparisonType} analysis.
+          </p>
+          <p className="text-md text-subtext mt-2">
+            Upload two documents to get started.
+          </p>
+        </motion.div>
       </section>
 
-      {errorMessage && (
-        <div className={styles.errorAlert}>
-          <p>{errorMessage}</p>
-          <button onClick={() => setErrorMessage("")} className={styles.errorClose}>
-            <X size={16} />
-          </button>
-        </div>
-      )}
+      <AnimatePresence>
+        {errorMessage && (
+          <motion.div
+            className={styles.errorToast}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.3 }}
+          >
+            <p>{errorMessage}</p>
+            <button onClick={() => setErrorMessage("")} className={styles.errorClose}>
+              <X size={16} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <div className={styles.uploadContainer}>
+      <motion.div
+        className={styles.uploadContainer}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+      >
         <div className={styles.dropzoneContainer}>
-          <div {...getRootProps1()} className={styles.dropzone}>
+          <div {...getRootProps1()} className={`${styles.dropzone} ${isDragActive1 ? styles.active : ""}`}>
             <input {...getInputProps1()} aria-label="Upload first document" />
-            <UploadCloud className={styles.icon} />
-            <p>Upload Document 1</p>
-            {file1 && <p className={styles.fileName}>{file1.name}</p>}
+            <FileText className={styles.icon} />
+            <p className="font-medium">Upload Document 1</p>
+            {file1 && (
+              <div className={styles.filePreview}>
+                <FileText size={24} className="text-primary" />
+                <span>{file1.name}</span>
+              </div>
+            )}
           </div>
         </div>
         <div className={styles.dropzoneContainer}>
-          <div {...getRootProps2()} className={styles.dropzone}>
+          <div {...getRootProps2()} className={`${styles.dropzone} ${isDragActive2 ? styles.active : ""}`}>
             <input {...getInputProps2()} aria-label="Upload second document" />
-            <UploadCloud className={styles.icon} />
-            <p>Upload Document 2</p>
-            {file2 && <p className={styles.fileName}>{file2.name}</p>}
+            <FileText className={styles.icon} />
+            <p className="font-medium">Upload Document 2</p>
+            {file2 && (
+              <div className={styles.filePreview}>
+                <FileText size={24} className="text-primary" />
+                <span>{file2.name}</span>
+              </div>
+            )}
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      <div className={styles.controls}>
-        <div className={styles.dropdownContainer}>
-          <button
-            className={`${styles.dropdownButton} ${comparisonType === "contextual" ? styles.activeDropdown : ""}`}
+      <motion.div
+        className={styles.controls}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.4 }}
+      >
+        <div className={styles.toggleContainer}>
+          <motion.button
+            className={`${styles.toggleButton} ${comparisonType === "contextual" ? styles.activeToggle : ""}`}
             onClick={() => handleComparisonTypeChange("contextual")}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
           >
             Contextual
-          </button>
-          <button
-            className={`${styles.dropdownButton} ${comparisonType === "redline" ? styles.activeDropdown : ""}`}
+          </motion.button>
+          <motion.button
+            className={`${styles.toggleButton} ${comparisonType === "redline" ? styles.activeToggle : ""}`}
             onClick={() => handleComparisonTypeChange("redline")}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
           >
             Redline
-          </button>
+          </motion.button>
         </div>
-        <button onClick={comparator} className={styles.compareButton} disabled={!file1 || !file2}>
+        <motion.button
+          className={styles.compareButton}
+          onClick={comparator}
+          disabled={!file1 || !file2}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
           Compare Documents
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
 
-      {showModal && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <div className={styles.modalHeader}>
-              <div className={styles.tabButtons}>
-                {comparisonType === "contextual" ? (
-                  <h2 className="text-xl font-semibold">Contextual Comparison</h2>
+      <AnimatePresence>
+        {showModal && (
+          <motion.div
+            className={styles.modalOverlay}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <motion.div
+              className={styles.modal}
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <div className={styles.modalHeader}>
+                <div className={styles.tabButtons}>
+                  {comparisonType === "contextual" ? (
+                    <h2 className="text-2xl font-semibold text-primary">Contextual Comparison</h2>
+                  ) : (
+                    <motion.button
+                      onClick={() => setActiveTab("comparison")}
+                      className={`${styles.tabButton} ${activeTab === "comparison" ? styles.activeTab : ""}`}
+                      disabled={isFetching}
+                      whileHover={{ scale: 1.05 }}
+                    >
+                      Comparison
+                    </motion.button>
+                  )}
+                  {comparisonType === "redline" && (
+                    <motion.button
+                      onClick={() => {
+                        setActiveTab("impact");
+                        if (impactAnalysisData.length === 0) impactAnalysisFunc();
+                      }}
+                      className={`${styles.tabButton} ${activeTab === "impact" ? styles.activeTab : ""}`}
+                      disabled={isFetching}
+                      whileHover={{ scale: 1.05 }}
+                    >
+                      Impact Analysis
+                    </motion.button>
+                  )}
+                </div>
+                <motion.button
+                  className={styles.closeButton}
+                  onClick={() => {
+                    setShowModal(false);
+                    setPdfUrl(null);
+                    setComparisonHtml("");
+                    setImpactAnalysisData([]);
+                    setActiveTab("comparison");
+                  }}
+                  aria-label="Close modal"
+                  whileHover={{ scale: 1.1 }}
+                >
+                  <X size={24} />
+                </motion.button>
+              </div>
+              <div className={styles.modalContent}>
+                {isFetching ? (
+                  <div className={styles.loaderContainer}>
+                    <div className={styles.loader}></div>
+                    <p className="text-subtext">Analyzing documents...</p>
+                  </div>
+                ) : activeTab === "comparison" ? (
+                  comparisonType === "redline" && pdfUrl ? (
+                    <iframe src={pdfUrl} className={styles.pdfViewer} title="Comparison Result" />
+                  ) : (
+                    <div dangerouslySetInnerHTML={{ __html: comparisonHtml }} className={styles.comparisonContent} />
+                  )
                 ) : (
-                  <button
-                    onClick={() => setActiveTab("comparison")}
-                    className={`${styles.tabButton} ${activeTab === "comparison" ? styles.activeTab : ""}`}
-                    disabled={isFetching}
-                  >
-                    Comparison
-                  </button>
-                )}
-                {comparisonType === "redline" && (
-                  <button
-                    onClick={() => {
-                      setActiveTab("impact");
-                      if (impactAnalysisData.length === 0) impactAnalysisFunc();
-                    }}
-                    className={`${styles.tabButton} ${activeTab === "impact" ? styles.activeTab : ""}`}
-                    disabled={isFetching}
-                  >
-                    Impact Analysis
-                  </button>
+                  <Collapse accordion className={styles.impactCollapse}>
+                    {["modified", "added", "removed"].map((category) => {
+                      const filtered = impactAnalysisData.filter((item) => item.type === category);
+                      if (filtered.length === 0) return null;
+
+                      return (
+                        <Panel
+                          header={
+                            <div className={styles.panelHeader}>
+                              <strong>{category.toUpperCase()}</strong>
+                              <span>Count: {filtered.length}</span>
+                            </div>
+                          }
+                          key={category}
+                        >
+                          {filtered.map((item, index) => (
+                            <motion.div
+                              key={index}
+                              className={styles.analysisItem}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.3 }}
+                            >
+                              <div className={styles.analysisSummary}>
+                                <strong>Line {item.line_number ?? "N/A"}</strong>
+                                <div className={styles.dotWrapper}>
+                                  <span
+                                    className={styles.significanceDot}
+                                    style={{ backgroundColor: getSignificanceColor(item.Significance) }}
+                                  />
+                                  <span className={styles.significanceLabel}>{item.Significance}</span>
+                                </div>
+                              </div>
+                              <div className={styles.analysisDetails}>
+                                {item.original && (
+                                  <>
+                                    <p>
+                                      <strong>Original:</strong> {item.original}
+                                    </p>
+                                    <p>
+                                      <strong>Modified:</strong> {item.modified}
+                                    </p>
+                                  </>
+                                )}
+                                {item.content && (
+                                  <p>
+                                    <strong>Content:</strong> {item.content}
+                                  </p>
+                                )}
+                                <p>
+                                  <strong>Description:</strong> {item.description}
+                                </p>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </Panel>
+                      );
+                    })}
+                  </Collapse>
                 )}
               </div>
-              <button
-                className={styles.closeButton}
-                onClick={() => {
-                  setShowModal(false);
-                  setPdfUrl(null);
-                  setComparisonHtml("");
-                  setImpactAnalysisData([]);
-                  setActiveTab("comparison");
-                }}
-                aria-label="Close modal"
-              >
-                <X size={20} />
-              </button>
-            </div>
-            <div className={styles.modalContent}>
-              {isFetching ? (
-                <div className={styles.loader}></div>
-              ) : activeTab === "comparison" ? (
-                comparisonType === "redline" && pdfUrl ? (
-                  <iframe src={pdfUrl} className={styles.pdfViewer} title="Comparison Result" />
-                ) : (
-                  <div dangerouslySetInnerHTML={{ __html: comparisonHtml }} className={styles.comparisonContent} />
-                )
-              ) : (
-                <Collapse accordion className={styles.impactCollapse}>
-                  {["modified", "added", "removed"].map((category) => {
-                    const filtered = impactAnalysisData.filter((item) => item.type === category);
-                    if (filtered.length === 0) return null;
-
-                    return (
-                      <Panel
-                        header={
-                          <div className={styles.panelHeader}>
-                            <strong>{category.toUpperCase()}</strong>
-                            <span>Count: {filtered.length}</span>
-                          </div>
-                        }
-                        key={category}
-                      >
-                        {filtered.map((item, index) => (
-                          <div key={index} className={styles.analysisItem}>
-                            <div className={styles.analysisSummary}>
-                              <strong>Line {item.line_number ?? "N/A"}</strong>
-                              <div className={styles.dotWrapper}>
-                                <span
-                                  className={styles.significanceDot}
-                                  style={{ backgroundColor: getSignificanceColor(item.Significance) }}
-                                />
-                                <span className={styles.significanceLabel}>{item.Significance}</span>
-                              </div>
-                            </div>
-                            <div className={styles.analysisDetails}>
-                              {item.original && (
-                                <>
-                                  <p>
-                                    <strong>Original:</strong> {item.original}
-                                  </p>
-                                  <p>
-                                    <strong>Modified:</strong> {item.modified}
-                                  </p>
-                                </>
-                              )}
-                              {item.content && (
-                                <p>
-                                  <strong>Content:</strong> {item.content}
-                                </p>
-                              )}
-                              <p>
-                                <strong>Description:</strong> {item.description}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </Panel>
-                    );
-                  })}
-                </Collapse>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
