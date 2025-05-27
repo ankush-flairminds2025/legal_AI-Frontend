@@ -2,7 +2,6 @@ import styles from "./compareDocument.module.css";
 import React, { useCallback, useState, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
-import axios from "axios";
 import { Collapse } from "antd";
 import { useLocation } from "react-router-dom";
 import { redlineComparator,contextualComparator,impactAnalysis } from "../../services/api";
@@ -31,7 +30,7 @@ const CompareDocumentPage = () => {
     const [comparisonHtml, setComparisonHtml] = useState("");
     const [impactAnalysisData, setImpactAnalysisData] = useState([]);
     const [activeTab, setActiveTab] = useState("comparison");
-    const [comparisonType, setComparisonType] = useState('');
+    const [comparisonType, setComparisonType] = useState('contextual');
     const location = useLocation();
 
     useEffect(() => {

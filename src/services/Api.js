@@ -68,6 +68,25 @@ export const customDraftApi = (file,documentType,inputText,keyValues) => {
       return response
 }
 
+export const editLegalDraft = (file,documentType,inputText) => {
+    const formData = new FormData();
+      if (file) {
+        formData.append("sample_file", file);
+      }
+
+        formData.append("document_type", documentType);
+        if (inputText){
+          formData.append("input_text", inputText);
+        }
+
+    const response =  axios.post(
+        `${ApiURL}custom-doc/generate_custom_draft`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" },}
+      );
+      return response
+}
+
 // Analysis 
 export const analysis = (file,value) => {
     const formData = new FormData();
@@ -83,7 +102,7 @@ export const analysis = (file,value) => {
 }
 
 // Legal Bot
-export const legalBot = (input,flag,sessionId,file) => {
+export const legalBot = (input,flag, sessionId, file, presetPrompt, interviewer, interviewee) => {
     const formData = new FormData();
     formData.append("question", input);
     formData.append("with_file", flag);
@@ -93,6 +112,16 @@ export const legalBot = (input,flag,sessionId,file) => {
     
     if (file) {
         formData.append("file", file);
+    }
+    if (presetPrompt) {
+    formData.append('preset_prompt', presetPrompt);
+  }
+    else {
+      formData.append('preset_prompt', '');
+    }
+    if (presetPrompt === 'cross_exam_prompts' && interviewer && interviewee) {
+      formData.append('interviewer', interviewer);
+      formData.append('interviewee', interviewee);
     }
 
     const response =  axios.post(
@@ -115,6 +144,19 @@ export const clearHistoryAPI = (sessionId,flag) => {
         },
     });
 }
+
+export const suggestions = (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response =  axios.post(
+        `${ApiURL}faq/legal_bot/faq`,
+        formData,
+        {headers: { "Content-Type": "multipart/form-data" }}
+      );
+      return response
+}
+
 
 // Document Comparator
 

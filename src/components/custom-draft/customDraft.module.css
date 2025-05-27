@@ -5,6 +5,7 @@
   margin: 0 auto;
   box-sizing: border-box;
 }
+
 .hero {
   text-align: center;
   padding: 30px 20px;
@@ -49,302 +50,310 @@
   margin-bottom: 40px;
 }
 
-  
-  /* Card Styling */
-  .card {
-    background-color: #ffffff;
-    padding: 2rem;
-    border-radius: 12px;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
-    text-align: center;
-    max-width: 400px;
-    width: 100%;
-    margin: auto;
+/* Card Styling */
+.card {
+  background-color: #ffffff;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+  margin: auto;
+}
+
+/* Dropzone Styling */
+.dropzone {
+  border: 2px dashed #2478c2;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+  color: rgb(0, 0, 0);
+  padding: 20px;
+}
+
+.dropzone.active {
+  background-color: rgba(76, 175, 80, 0.2);
+}
+
+/* Icon Styling */
+.icon {
+  width: 50px;
+  height: 50px;
+  color: #3b82f6;
+}
+
+/* File Name */
+.fileName {
+  margin-top: 10px;
+  color: #000000;
+}
+
+/* Button Container */
+.buttonContainer {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.analyzeButton {
+  background: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.3s;
+  text-align: center;
+}
+
+.analyzeButton:hover {
+  background: #0056b3;
+}
+
+.popupOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.popup {
+  background: white;
+  width: 60%;
+  max-height: 80vh;
+  border: 2px solid black;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.popupHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 10px;
+  color: #000000;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  font-size: 1.5 remit;
+  cursor: pointer;
+  color: red;
+}
+
+.closeButton:hover {
+  color: darkred;
+}
+
+.popupContent {
+  flex-grow: 1;
+  overflow-y: auto;
+  max-height: 60vh;
+  padding: 10px;
+  color: black;
+  text-align: left;
+}
+
+.compliancePopupContent {
+  flex-grow: 1;
+  overflow-y: auto;
+  max-height: 60vh;
+  padding: 10px;
+  color: black;
+  text-align: left;
+}
+
+.compliancePopupContentHeader {
+  flex-grow: 1;
+  overflow-y: auto;
+  max-height: 60vh;
+  padding: 10px;
+  color: black;
+  text-align: center;
+}
+
+/* Loader Animation */
+.loader {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: auto;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
   }
-  
-  /* Dropzone Styling */
-  .dropzone {
-    border: 2px dashed #2478c2;
-    /* padding: 20px; */
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.3s ease-in-out;
-    color: rgb(0, 0, 0);
+  100% {
+    transform: rotate(360deg);
   }
-  
-  .dropzone.active {
-    background-color: rgba(76, 175, 80, 0.2);
-  }
-  
-  /* Icon Styling */
-  .icon {
-    width: 50px;
-    height: 50px;
-    color: #3b82f6;
-  }
-  
-  /* File Name */
-  .file-name {
-    margin-top: 10px;
-    color: white;
-  }
-  
-  /* Button Container */
-  .buttonContainer {
-    margin-top: 10px;
-    display: flex;
-    justify-content: center;
-  }
-  
-  .analyzeButton {
-    background: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background 0.3s;
-    text-align: center;
-  }
-  
-  .analyzeButton:hover {
-    background: #0056b3;
-  }
-  
-  .popupOverlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  
-  .popup {
-    background: white;
-    width: 60%;
-    max-height: 80vh;
-    border: 2px solid black;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  .popupHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 1.2rem;
-    font-weight: bold;
-    border-bottom: 1px solid #000000;
-    padding-bottom: 10px;
-    color: #000000;
-  }
-  
-  .closeButton {
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    color: red;
-  }
-  
-  .closeButton:hover {
-    color: darkred;
-  }
-  
-  .popupContent {
-    flex-grow: 1;
-    overflow-y: auto;
-    max-height: 60vh;
-    padding: 10px;
-    color: black;
-    text-align: left;
-  }
-  .compliancePopupContent {
-    flex-grow: 1;
-    overflow-y: auto;
-    max-height: 60vh;
-    padding: 10px;
-    color: black;
-    text-align: left;
-  } 
-  .compliancePopupContentHeader{
-    flex-grow: 1;
-    overflow-y: auto;
-    max-height: 60vh;
-    padding: 10px;
-    color: black;
-    text-align: center;
-  }
-  
-    /* Loader Animation */
-    .loader {
-      border: 4px solid #f3f3f3;
-      border-top: 4px solid #3498db;
-      border-radius: 50%;
-      width: 40px;
-      height: 40px;
-      animation: spin 1s linear infinite;
-      margin: auto;
-    }
-    
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    
-    /* Heading Styling */
+}
+
+/* Heading Styling */
 .formHeading {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #000000;
-    margin-bottom: 16px;
-    text-align: left;
-  }
-  
-  /* Label Styling */
-  .formLabel {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #050505;
-    margin-bottom: 8px;
-    text-align: left;
-  }
-  
-  /* Textarea Styling */
-  .formTextarea {
-    width: 100%;
-    max-width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 1rem;
-    transition: border 0.2s;
-    background-color: white;
-    color: black;
-    box-sizing: border-box;
-    resize: vertical;
-  }
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: 16px;
+  text-align: left;
+}
 
-  .formTextarea:focus {
-    border-color: #007bff;
-    outline: none;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
-  }
+/* Label Styling */
+.formLabel {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #050505;
+  margin-bottom: 8px;
+  text-align: left;
+}
 
-  .inputTextarea {
-    width: 100%;
-    max-width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 1rem;
-    transition: border 0.2s;
-    background-color: white;
-    color: black;
-    box-sizing: border-box;
-    resize: vertical; 
-    margin-top: 10px;
-  }
-  
-  .inputTextarea:focus {
-    border-color: #007bff;
-    outline: none;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
-  }
+/* Textarea Styling */
+.formTextarea {
+  width: 100%;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border 0.2s;
+  background-color: white;
+  color: black;
+  box-sizing: border-box;
+  resize: vertical;
+}
 
-  /* Key-Value Section */
+.formTextarea:focus {
+  border-color: #007bff;
+  outline: none;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+}
+
+.inputTextarea {
+  width: 100%;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border 0.2s;
+  background-color: white;
+  color: black;
+  box-sizing: border-box;
+  resize: vertical;
+  margin-top: 10px;
+}
+
+.inputTextarea:focus {
+  border-color: #007bff;
+  outline: none;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+}
+
+/* Key-Value Section */
 .keyValueSection {
-    margin-top: 16px;
-  }
-  
-  /* Key-Value Row */
-  .keyValueRow {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 8px;
-  }
-  
-  /* Input Fields */
-  .keyInput,
-  .valueInput {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    width: 45%;
-    font-size: 1rem;
-    transition: border 0.2s;
-    background-color: white;
-    color: black;
-  }
-  
-  .keyInput:focus,
-  .valueInput:focus {
-    border-color: #007bff;
-    outline: none;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
-  }
-  
-  /* Remove Button */
-  .removeButton {
-    background: none;
-    border: none;
-    color: red;
-    font-size: 1.2rem;
-    cursor: pointer;
-    transition: color 0.2s;
-  }
-  
-  .removeButton:hover {
-    color: darkred;
-  }
-  
-  /* Add Key-Value Button */
-  .addKeyValueButton {
-    margin-top: 10px;
-    padding: 8px 12px;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 1rem;
-    transition: background 0.2s;
-    display: block;
-  }
-  
-  .addKeyValueButton:hover {
-    background-color: #0056b3;
-  }
+  margin-top: 16px;
+}
 
-  .complianceButton {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 16px;
-    margin: 10px;
-    background: #ffffff;
-    color: rgb(0, 0, 0);
-    border-radius: 8px;
-    border: 2px solid transparent;
-  }
-  .complianceButton:hover{
-    color: #007bff;
-  }
+/* Key-Value Row */
+.keyValueRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
 
-  .separator {
-    border: none;
-    height: 2px;
-    background-color: #2828de; /* Light gray separator */
-    margin: 4px 0;
+/* Input Fields */
+.keyInput,
+.valueInput {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  width: 45%;
+  font-size: 1rem;
+  transition: border 0.2s;
+  background-color: white;
+  color: black;
+}
+
+.keyInput:focus,
+.valueInput:focus {
+  border-color: #007bff;
+  outline: none;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+}
+
+/* Remove Button */
+.removeButton {
+  background: none;
+  border: none;
+  color: red;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.removeButton:hover {
+  color: darkred;
+}
+
+/* Add Key-Value Button */
+.addKeyValueButton {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.2s;
+  display: block;
+}
+
+.addKeyValueButton:hover {
+  background-color: #0056b3;
+}
+
+.complianceButton {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 10px;
+  background: #ffffff;
+  color: rgb(0, 0, 0);
+  border-radius: 8px;
+  border: 2px solid transparent;
+}
+
+.complianceButton:hover {
+  color: #007bff;
+}
+
+.separator {
+  border: none;
+  height: 2px;
+  background-color: #2828de;
+  margin: 4px 0;
 }
 
 .submitButton {
@@ -355,15 +364,145 @@
   cursor: pointer;
   transition: background 0.3s;
   text-align: center;
-  width: 100%;
+  width: 100px;
+  padding: 10px;
 }
 
 .submitButton:hover {
   background: green;
 }
+
+.submitButton:disabled {
+  background: #cccccc;
+  cursor: not-allowed;
+}
+
+/* Container for the example row */
+.exampleKeyValueRow {
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  background-color: #f8fafc;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+
+/* Example label */
+.exampleLabel {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #4b5563;
+  margin-bottom: 0.5rem;
+}
+
+/* Style for example inputs */
+.exampleInput {
+  background-color: #e5e7eb !important;
+  color: #374151 !important;
+  font-style: italic;
+  border: 1px solid #d1d5db !important;
+  cursor: not-allowed;
+}
+
+/* Ensure key-value row layout remains consistent */
+.keyValueRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Existing styles (ensure these are present or adjust as needed) */
+.keyInput,
+.valueInput {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.downloadButton {
+  background-color: black;
+  color: white;
+  margin-right: 10px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* New styles for split popup */
+.popupSplitContainer {
+  display: flex;
+  height: 100%;
+}
+
+.popupLeftSection {
+  flex: 2;
+  padding-right: 10px;
+  border-right: 1px solid #ccc;
+  display: flex;
+  flex-direction: column;
+}
+
+.popupRightSection {
+  flex: 1;
+  padding-left: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Styling for new inputs in popup right section */
+.formInput {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border 0.2s;
+  background-color: white;
+  color: black;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+}
+
+.formInput:focus {
+  border-color: #007bff;
+  outline: none;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+}
+.popupButtons{
+  color: black;
+  display: flex;
+  justify-content: center;
+}
+
+/* Responsive adjustments */
 @media (max-width: 768px) {
+  .popup {
+    width: 90%;
+  }
+
+  .popupSplitContainer {
+    flex-direction: column;
+  }
+
+  .popupLeftSection,
+  .popupRightSection {
+    flex: 1;
+    padding: 10px;
+    border-right: none;
+    border-bottom: 1px solid #ccc;
+  }
+
+  .popupRightSection {
+    border-bottom: none;
+  }
+
   .card {
-    padding: 2rem;
-    max-width: 95%;
+    padding: 1.5rem;
+    max-width: 100%;
   }
 }
