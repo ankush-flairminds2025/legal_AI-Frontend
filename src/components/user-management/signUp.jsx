@@ -14,6 +14,7 @@ const SignUp = () => {
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    setError(""); // Clear error on input change
   };
 
   const handleSubmit = (e) => {
@@ -21,7 +22,7 @@ const SignUp = () => {
     const { email, password, confirmPassword } = formData;
 
     if (!email || !password || !confirmPassword) {
-      setError("All fields are required");
+      setError("Please fill in all fields");
       return;
     }
     if (password !== confirmPassword) {
@@ -30,7 +31,6 @@ const SignUp = () => {
     }
 
     // Simulate API call for signup
-    // In a real app, you'd send formData to your backend
     console.log("SignUp Data:", formData);
     localStorage.setItem("isAuthenticated", "true"); // Mock authentication
     navigate("/"); // Redirect to HomePage
@@ -39,17 +39,19 @@ const SignUp = () => {
   return (
     <motion.div
       className={styles.container}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
     >
-      <h1 className={styles.title}>Sign Up</h1>
-      <p className={styles.subtitle}>Create your account to access AI-powered legal tools</p>
+      <h1 className={styles.title}>Create Account</h1>
+      <p className={styles.subtitle}>Join our AI-powered legal platform</p>
       {error && <p className={styles.error}>{error}</p>}
       <div className={styles.formContainer}>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} aria-label="Sign Up Form">
           <div className={styles.formGroup}>
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email" className={styles.label}>
+              Email Address
+            </label>
             <input
               type="email"
               id="email"
@@ -58,10 +60,14 @@ const SignUp = () => {
               onChange={handleChange}
               required
               className={styles.input}
+              placeholder="Enter your email"
+              aria-required="true"
             />
           </div>
           <div className={styles.formGroup}>
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password" className={styles.label}>
+              Password
+            </label>
             <input
               type="password"
               id="password"
@@ -70,10 +76,14 @@ const SignUp = () => {
               onChange={handleChange}
               required
               className={styles.input}
+              placeholder="Enter your password"
+              aria-required="true"
             />
           </div>
           <div className={styles.formGroup}>
-            <label htmlFor="confirmPassword">Confirm Password</label>
+            <label htmlFor="confirmPassword" className={styles.label}>
+              Confirm Password
+            </label>
             <input
               type="password"
               id="confirmPassword"
@@ -82,19 +92,22 @@ const SignUp = () => {
               onChange={handleChange}
               required
               className={styles.input}
+              placeholder="Confirm your password"
+              aria-required="true"
             />
           </div>
           <motion.button
             type="submit"
             className={styles.submitButton}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.2 }}
           >
-            Sign Up
+            Create Account
           </motion.button>
         </form>
         <p className={styles.linkText}>
-          Already have an account? <Link to="/login">Log In</Link>
+          Already have an account? <Link to="/login" className={styles.link}>Sign In</Link>
         </p>
       </div>
     </motion.div>
