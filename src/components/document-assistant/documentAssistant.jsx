@@ -62,30 +62,33 @@ const DocumentAssistantPage = () => {
     multiple: false,
   });
 
-  const sendMessage = async (presetPrompt = null, interviewer = null, interviewee = null) => {
-    if (input.trim() === "" && !presetPrompt) return;
-    if (!file) {
-      setMessages([...messages, { text: "Please upload a file to start Document-Based QA.", type: "bot" }]);
-      return;
-    }
-    const newMessages = [...messages, { text: input, type: "user", timestamp: new Date().toLocaleTimeString() }];
-    setMessages(newMessages);
-    setInput("");
-    setLoading(true);
-    setFaqClicked(false);
-    setFlag(true);
-    try {
-      const response = await legalBot(input, true, sessionId, file, presetPrompt, interviewer, interviewee);
-      const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
-      setSessionId(response.data.session_id);
-      setMessages([...newMessages, { text: botResponse, type: "bot", timestamp: new Date().toLocaleTimeString() }]);
-    } catch (error) {
-      console.error("Error fetching response:", error);
-      setMessages([...newMessages, { text: "Error retrieving response. Please try again.", type: "bot", timestamp: new Date().toLocaleTimeString() }]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const sendMessage = async (presetPrompt = null, interviewer = null, interviewee = null, actionText = null) => {
+  if (input.trim() === "" && !presetPrompt) return;
+  if (!file) {
+    setMessages([...messages, { text: "Please upload a file to start Document-Based QA.", type: "bot" }]);
+    return;
+  }
+
+  // Use actionText for actions, otherwise use input
+  const displayText = presetPrompt ? actionText || `Perform ${Object.keys(actionToPresetPrompt).find(key => actionToPresetPrompt[key] === presetPrompt)} on the document` : input;
+  const newMessages = [...messages, { text: displayText, type: "user", timestamp: new Date().toLocaleTimeString() }];
+  setMessages(newMessages);
+  setInput("");
+  setLoading(true);
+  setFaqClicked(false);
+  setFlag(true);
+  try {
+    const response = await legalBot(input, true, sessionId, file, presetPrompt, interviewer, interviewee);
+    const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
+    setSessionId(response.data.session_id);
+    setMessages([...newMessages, { text: botResponse, type: "bot", timestamp: new Date().toLocaleTimeString() }]);
+  } catch (error) {
+    console.error("Error fetching response:", error);
+    setMessages([...newMessages, { text: "Error retrieving response. Please try again.", type: "bot", timestamp: new Date().toLocaleTimeString() }]);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const clearHistory = async () => {
     if (!sessionId) return;
@@ -118,25 +121,23 @@ const DocumentAssistantPage = () => {
 
   const handleActionClick = (action) => {
     const presetPrompt = actionToPresetPrompt[action];
+    const actionText = `Perform ${action} on the document`; // Explicitly define the text to display
     if (action === "Cross Examination") {
-      // Prompt user for interviewer and interviewee
       const interviewer = window.prompt("Enter the Interviewer (e.g., Prosecution):");
-      if (!interviewer) {
-        setMessages([...messages, { text: "Interviewer input is required for Cross Examination.", type: "bot" }]);
-        return;
-      }
-      const interviewee = window.prompt("Enter the Interviewee (e.g., Witness):");
-      if (!interviewee) {
-        setMessages([...messages, { text: "Interviewee input is required for Cross Examination.", type: "bot" }]);
-        return;
-      }
-      setInput(`Perform ${action} on the document`);
-      sendMessage(presetPrompt, interviewer, interviewee);
-    } else {
-      setInput(`Perform ${action} on the document`);
-      sendMessage(presetPrompt);
+    if (!interviewer){
+      setMessages([...messages, { text: "Interviewer input is required for Cross Examination.", type: "bot" }]);
+      return;
     }
-  };
+    const interviewee = window.prompt("Enter the Interviewee (e.g., Witness):");
+    if (!interviewee) {
+      setMessages([...messages, { text: "Interviewee input is required for Cross Examination.", type: "bot" }]);
+      return;
+    }
+    sendMessage(presetPrompt, interviewer, interviewee, actionText);
+  } else {
+    sendMessage(presetPrompt, null, null, actionText);
+  }
+};
 
   useEffect(() => {
     if (chatBoxRef.current) {
