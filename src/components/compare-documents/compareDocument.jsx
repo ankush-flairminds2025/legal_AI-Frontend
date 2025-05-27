@@ -132,13 +132,11 @@ const CompareDocumentPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1 className="text-5xl font-extrabold text-primary tracking-tight">
-            Document Comparator
-          </h1>
-          <p className="text-xl text-subtext mt-4 max-w-2xl mx-auto">
+          <h1 className={styles.heroTitle}>Document Comparator</h1>
+          <p className={styles.heroSubtitle}>
             Seamlessly compare legal documents with advanced {comparisonType} analysis.
           </p>
-          <p className="text-md text-subtext mt-2">
+          <p className={styles.heroInstruction}>
             Upload two documents to get started.
           </p>
         </motion.div>
@@ -171,10 +169,10 @@ const CompareDocumentPage = () => {
           <div {...getRootProps1()} className={`${styles.dropzone} ${isDragActive1 ? styles.active : ""}`}>
             <input {...getInputProps1()} aria-label="Upload first document" />
             <FileText className={styles.icon} />
-            <p className="font-medium">Upload Document 1</p>
+            <p className={styles.dropzoneText}>Upload Document 1</p>
             {file1 && (
               <div className={styles.filePreview}>
-                <FileText size={24} className="text-primary" />
+                <FileText size={24} className={styles.fileIcon} />
                 <span>{file1.name}</span>
               </div>
             )}
@@ -184,10 +182,10 @@ const CompareDocumentPage = () => {
           <div {...getRootProps2()} className={`${styles.dropzone} ${isDragActive2 ? styles.active : ""}`}>
             <input {...getInputProps2()} aria-label="Upload second document" />
             <FileText className={styles.icon} />
-            <p className="font-medium">Upload Document 2</p>
+            <p className={styles.dropzoneText}>Upload Document 2</p>
             {file2 && (
               <div className={styles.filePreview}>
-                <FileText size={24} className="text-primary" />
+                <FileText size={24} className={styles.fileIcon} />
                 <span>{file2.name}</span>
               </div>
             )}
@@ -249,7 +247,7 @@ const CompareDocumentPage = () => {
               <div className={styles.modalHeader}>
                 <div className={styles.tabButtons}>
                   {comparisonType === "contextual" ? (
-                    <h2 className="text-2xl font-semibold text-primary">Contextual Comparison</h2>
+                    <h2 className={styles.modalTitle}>Contextual Comparison</h2>
                   ) : (
                     <motion.button
                       onClick={() => setActiveTab("comparison")}
@@ -293,7 +291,7 @@ const CompareDocumentPage = () => {
                 {isFetching ? (
                   <div className={styles.loaderContainer}>
                     <div className={styles.loader}></div>
-                    <p className="text-subtext">Analyzing documents...</p>
+                    <p className={styles.loaderText}>Analyzing documents...</p>
                   </div>
                 ) : activeTab === "comparison" ? (
                   comparisonType === "redline" && pdfUrl ? (

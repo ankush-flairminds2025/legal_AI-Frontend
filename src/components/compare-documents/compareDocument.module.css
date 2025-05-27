@@ -53,12 +53,30 @@
   z-index: 1;
 }
 
-.hero h1 {
+.heroTitle {
+  font-size: 2.5rem; /* Equivalent to text-5xl */
+  font-weight: 800; /* Equivalent to font-extrabold */
   background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
+  letter-spacing: -0.025em; /* Equivalent to tracking-tight */
+}
+
+.heroSubtitle {
+  font-size: 1.0rem; /* Equivalent to text-xl */
+  color: var(--color-subtext);
+  margin-top: var(--spacing-md); /* Equivalent to mt-4 */
+  max-width: 672px; /* Equivalent to max-w-2xl */
+  margin-left: auto;
+  margin-right: auto; /* Equivalent to mx-auto */
+}
+
+.heroInstruction {
+  font-size: 0.875rem; /* Equivalent to text-md */
+  color: var(--color-subtext);
+  margin-top: var(--spacing-sm); /* Equivalent to mt-2 */
 }
 
 /* Upload Container */
@@ -109,6 +127,14 @@
   height: 40px;
   color: var(--color-primary);
   margin-bottom: var(--spacing-sm);
+}
+
+.dropzoneText {
+  font-weight: 500;
+}
+
+.fileIcon {
+  color: var(--color-primary);
 }
 
 .filePreview {
@@ -287,6 +313,12 @@
   transform: scale(1.2);
 }
 
+.modalTitle {
+  font-size: 1.5rem; /* Equivalent to text-2xl */
+  font-weight: 600; /* Equivalent to font-semibold */
+  color: var(--color-primary);
+}
+
 .modalContent {
   flex: 1;
   overflow-y: auto;
@@ -327,6 +359,10 @@
   width: 40px;
   height: 40px;
   animation: spin 1s linear infinite;
+}
+
+.loaderText {
+  color: var(--color-subtext);
 }
 
 @keyframes spin {
@@ -418,7 +454,7 @@
 }
 
 @media (max-width: 640px) {
-  .hero h1 {
+  .heroTitle {
     font-size: 2.5rem;
   }
 
