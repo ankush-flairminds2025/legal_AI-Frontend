@@ -6,7 +6,6 @@ import styles from "./Sidebar.module.css";
 const Sidebar = () => {
   const [selectedFeature, setSelectedFeature] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showDropdown, setShowDropdown] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("token"));
   const navigate = useNavigate();
 
@@ -46,37 +45,15 @@ const Sidebar = () => {
   const changeFeature = (feature) => {
     setSelectedFeature(feature);
     setMenuOpen(false);
-    setShowDropdown(false);
   };
 
-  const handleDropdownSelect = (option) => {
-    if (!isAuthenticated) {
-      navigate("/login");
-      return;
-    }
-    setSelectedFeature("compare_documents");
-    setMenuOpen(false);
-    setShowDropdown(false);
-    navigate("/compare-documents", { state: { comparisonType: option } });
-  };
-
-  const handleComparatorClick = () => {
-    if (!isAuthenticated) {
-      navigate("/login");
-      return;
-    }
-    setSelectedFeature("compare_documents");
-    setShowDropdown(!showDropdown);
-    navigate("/compare-documents", { state: { comparisonType: "contextual" } });
-  };
-
-  const handleRestrictedClick = (feature, path) => {
+  const handleRestrictedClick = (feature, path, state = {}) => {
     if (!isAuthenticated) {
       navigate("/login");
       return;
     }
     changeFeature(feature);
-    navigate(path);
+    navigate(path, { state });
   };
 
   const handleLogout = () => {
@@ -84,9 +61,7 @@ const Sidebar = () => {
     setIsAuthenticated(false);
     setSelectedFeature("");
     setMenuOpen(false);
-    setShowDropdown(false);
     navigate("/login");
-    // Dispatch logout event
     window.dispatchEvent(new Event("logout"));
   };
 
@@ -145,47 +120,20 @@ const Sidebar = () => {
           Document Assistant
         </div>
 
-        <div className={styles.dropdownContainer}>
-          <div
-            className={`${styles.link} ${styles.listItem} ${
-              selectedFeature === "compare_documents" ? styles.active : ""
-            } ${!isAuthenticated ? styles.disabled : ""}`}
-            onClick={handleComparatorClick}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === "Enter" && handleComparatorClick()}
-            aria-label="Document Comparator"
-            title={!isAuthenticated ? "Please log in to access Document Comparator" : ""}
-          >
-            Document Comparator
-          </div>
-
-          {showDropdown && isAuthenticated && (
-            <div className={styles.dropdown}>
-              <div
-                className={styles.dropdownItem}
-                onClick={() => handleDropdownSelect("contextual")}
-                role="menuitem"
-                tabIndex={0}
-                onKeyDown={(e) =>
-                  e.key === "Enter" && handleDropdownSelect("contextual")
-                }
-              >
-                Contextual
-              </div>
-              <div
-                className={styles.dropdownItem}
-                onClick={() => handleDropdownSelect("redline")}
-                role="menuitem"
-                tabIndex={0}
-                onKeyDown={(e) =>
-                  e.key === "Enter" && handleDropdownSelect("redline")
-                }
-              >
-                Redline
-              </div>
-            </div>
-          )}
+        <div
+          className={`${styles.link} ${styles.listItem} ${
+            selectedFeature === "compare_documents" ? styles.active : ""
+          } ${!isAuthenticated ? styles.disabled : ""}`}
+          onClick={() => handleRestrictedClick("compare_documents", "/compare-documents", { comparisonType: "contextual" })}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) =>
+            e.key === "Enter" && handleRestrictedClick("compare_documents", "/compare-documents", { comparisonType: "contextual" })
+          }
+          aria-label="Document Comparator"
+          title={!isAuthenticated ? "Please log in to access Document Comparator" : ""}
+        >
+          Document Comparator
         </div>
 
         <div
