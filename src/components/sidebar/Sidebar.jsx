@@ -85,7 +85,7 @@ const Sidebar = () => {
     setSelectedFeature("");
     setMenuOpen(false);
     setShowDropdown(false);
-    navigate("/");
+    navigate("/login");
     // Dispatch logout event
     window.dispatchEvent(new Event("logout"));
   };
