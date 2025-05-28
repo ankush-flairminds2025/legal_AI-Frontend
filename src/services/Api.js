@@ -209,7 +209,7 @@ export const signUpApi = async (username, email, password, firstname, lastname) 
     mail_id: email,
     password: password,
     first_name: firstname,
-    lastname: lastname
+    last_name: lastname
   };
 
   const response = await axios.post(
@@ -229,13 +229,17 @@ export const signUpApi = async (username, email, password, firstname, lastname) 
 
 export const loginApi = async (email, password) => {
   try {
-    const formData = new FormData();
-    formData.append("email", email);
-    formData.append("password", password);
+    const payload = {
+    identifier: email,
+    password: password
+    }
 
-    const response = await axios.post(`${ApiURL}auth/login`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const response = await axios.post(`${ApiURL}auth/login`,
+       payload,
+    {
+      headers: { "Content-Type": "application/json" },
+    }
+    );
 
     return response;
   } catch (error) {
