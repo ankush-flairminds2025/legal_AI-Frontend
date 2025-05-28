@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { FaBars, FaTimes } from "react-icons/fa";
+import { FaBars, FaTimes, FaSignOutAlt } from "react-icons/fa";
 import styles from "./Sidebar.module.css";
 
 const Sidebar = () => {
@@ -50,6 +50,15 @@ const Sidebar = () => {
     }
     changeFeature(feature);
     navigate(path);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token"); // Clear token
+    setIsAuthenticated(false); // Update auth state
+    setSelectedFeature(""); // Reset selected feature
+    setMenuOpen(false); // Close menu
+    setShowDropdown(false); // Close dropdown
+    navigate("/"); // Redirect to homepage
   };
 
   return (
@@ -181,6 +190,19 @@ const Sidebar = () => {
         >
           Virtual Courtroom
         </div>
+
+        {isAuthenticated && (
+          <div
+            className={`${styles.link} ${styles.listItem} ${styles.logout}`}
+            onClick={handleLogout}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === "Enter" && handleLogout()}
+            aria-label="Log Out"
+          >
+            <FaSignOutAlt className={styles.logoutIcon} /> Log Out
+          </div>
+        )}
       </div>
     </div>
   );
