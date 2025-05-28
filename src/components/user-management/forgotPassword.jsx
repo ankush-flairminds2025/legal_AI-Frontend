@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import styles from "./login.module.css";
+import styles from "./signUp.module.css";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");

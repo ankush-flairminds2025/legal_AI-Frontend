@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { loginApi } from "../../services/api";
-import styles from "./login.module.css";
+import styles from "./signUp.module.css";
 
 const Login = () => {
   const [formData, setFormData] = useState({
