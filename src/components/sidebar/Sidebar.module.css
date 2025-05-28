@@ -152,3 +152,9 @@
     background: #4a5568;
   }
 }
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: auto; /* Allows hover for tooltip */
+}

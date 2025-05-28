@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { signUpApi } from "../../services/Api";
 import styles from "./signUp.module.css";
 
 const SignUp = () => {
@@ -8,8 +9,12 @@ const SignUp = () => {
     email: "",
     password: "",
     confirmPassword: "",
+    username: "",
+    firstname: "",
+    lastname: "",
   });
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false); // Add loading state
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -17,11 +22,12 @@ const SignUp = () => {
     setError(""); // Clear error on input change
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const { email, password, confirmPassword } = formData;
+    const { email, password, confirmPassword, username, firstname, lastname } = formData;
 
-    if (!email || !password || !confirmPassword) {
+    // Validate all fields
+    if (!email || !password || !confirmPassword || !username || !firstname || !lastname) {
       setError("Please fill in all fields");
       return;
     }
@@ -30,10 +36,18 @@ const SignUp = () => {
       return;
     }
 
-    // Simulate API call for signup
-    console.log("SignUp Data:", formData);
-    localStorage.setItem("isAuthenticated", "true"); // Mock authentication
-    navigate("/"); // Redirect to HomePage
+    setLoading(true); // Set loading state
+    try {
+      const response = await signUpApi(username, email, password, firstname, lastname);
+      // Assuming the API returns a token or user data
+      localStorage.setItem("token", response.data.token); // Store token (adjust based on API response)
+      navigate("/"); // Redirect to HomePage
+    } catch (err) {
+      // Handle API errors
+      setError(err.response?.data?.message || "An error occurred during signup");
+    } finally {
+      setLoading(false); // Reset loading state
+    }
   };
 
   return (
@@ -48,6 +62,54 @@ const SignUp = () => {
       {error && <p className={styles.error}>{error}</p>}
       <div className={styles.formContainer}>
         <form onSubmit={handleSubmit} aria-label="Sign Up Form">
+          <div className={styles.formGroup}>
+            <label htmlFor="username" className={styles.label}>
+              Username
+            </label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              value={formData.username}
+              onChange={handleChange}
+              required
+              className={styles.input}
+              placeholder="Enter your username"
+              aria-required="true"
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label htmlFor="firstname" className={styles.label}>
+              First Name
+            </label>
+            <input
+              type="text"
+              id="firstname"
+              name="firstname"
+              value={formData.firstname}
+              onChange={handleChange}
+              required
+              className={styles.input}
+              placeholder="Enter your first name"
+              aria-required="true"
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label htmlFor="lastname" className={styles.label}>
+              Last Name
+            </label>
+            <input
+              type="text"
+              id="lastname"
+              name="lastname"
+              value={formData.lastname}
+              onChange={handleChange}
+              required
+              className={styles.input}
+              placeholder="Enter your last name"
+              aria-required="true"
+            />
+          </div>
           <div className={styles.formGroup}>
             <label htmlFor="email" className={styles.label}>
               Email Address
@@ -102,8 +164,9 @@ const SignUp = () => {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             transition={{ duration: 0.2 }}
+            disabled={loading} // Disable button during loading
           >
-            Create Account
+            {loading ? "Creating Account..." : "Create Account"}
           </motion.button>
         </form>
         <p className={styles.linkText}>

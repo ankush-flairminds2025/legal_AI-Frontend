@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { loginApi } from "../../services/api";
 import styles from "./login.module.css";
 
 const Login = () => {
@@ -9,26 +10,60 @@ const Login = () => {
     password: "",
   });
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+
+  // Redirect authenticated users to homepage
+  useEffect(() => {
+    if (localStorage.getItem("token")) {
+      navigate("/", { replace: true });
+    }
+  }, [navigate]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setError(""); // Clear error on input change
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const validateForm = () => {
     const { email, password } = formData;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!email || !password) {
-      setError("Please fill in all fields");
+      return "Please fill in all fields";
+    }
+    if (!emailRegex.test(email)) {
+      return "Please enter a valid email address";
+    }
+    return "";
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    const validationError = validateForm();
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    // Simulate API call for login
-    console.log("Login Data:", formData);
-    localStorage.setItem("isAuthenticated", "true"); // Mock authentication
-    navigate("/"); // Redirect to HomePage
+    setLoading(true);
+    try {
+      const { email, password } = formData;
+      const response = await loginApi(email, password);
+      
+      // Store token and optionally other user data
+      localStorage.setItem("token", response.data.token);
+      // If your API returns user role or other data, store it here
+      // localStorage.setItem("role", response.data.user.role);
+
+      navigate("/", { replace: true }); // Redirect to HomePage
+    } catch (err) {
+      setError(err.response?.data?.message || "Invalid email or password");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -38,9 +73,6 @@ const Login = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
     >
-      {/* <div className={styles.logo}>
-        <img src="/FM.jpg" alt="Company Logo" className={styles.logoImage} />
-      </div> */}
       <h1 className={styles.title}>Welcome Back</h1>
       <p className={styles.subtitle}>Access your AI-powered legal platform</p>
       {error && <p className={styles.error}>{error}</p>}
@@ -60,6 +92,7 @@ const Login = () => {
               className={styles.input}
               placeholder="Enter your email"
               aria-required="true"
+              disabled={loading}
             />
           </div>
           <div className={styles.formGroup}>
@@ -76,6 +109,7 @@ const Login = () => {
               className={styles.input}
               placeholder="Enter your password"
               aria-required="true"
+              disabled={loading}
             />
           </div>
           <div className={styles.forgotPassword}>
@@ -86,11 +120,12 @@ const Login = () => {
           <motion.button
             type="submit"
             className={styles.submitButton}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ scale: loading ? 1 : 1.02 }}
+            whileTap={{ scale: loading ? 1 : 0.98 }}
             transition={{ duration: 0.2 }}
+            disabled={loading}
           >
-            Sign In
+            {loading ? "Signing In..." : "Sign In"}
           </motion.button>
         </form>
         <p className={styles.linkText}>

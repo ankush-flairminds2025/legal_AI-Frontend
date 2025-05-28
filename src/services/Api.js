@@ -200,3 +200,45 @@ export const impactAnalysis = (file1,file2) => {
       );
       return response
 }
+
+// User Management 
+
+export const signUpApi = async (username, email, password, firstname, lastname) => {
+  try {
+  const payload = { username: username,
+    mail_id: email,
+    password: password,
+    first_name: firstname,
+    lastname: lastname
+  };
+
+  const response = await axios.post(
+    `${ApiURL}auth/signup`,
+    payload,
+    {
+      headers: { "Content-Type": "application/json" },
+    }
+  );
+  return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+
+export const loginApi = async (email, password) => {
+  try {
+    const formData = new FormData();
+    formData.append("email", email);
+    formData.append("password", password);
+
+    const response = await axios.post(`${ApiURL}auth/login`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
