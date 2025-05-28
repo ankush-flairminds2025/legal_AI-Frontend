@@ -7,13 +7,40 @@ const Sidebar = () => {
   const [selectedFeature, setSelectedFeature] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("token"));
   const navigate = useNavigate();
 
-  // Check authentication status on mount
+  // Check authentication status on mount and listen for login events
   useEffect(() => {
+    // Initial check
     const token = localStorage.getItem("token");
-    setIsAuthenticated(!!token); // Set true if token exists
+    setIsAuthenticated(!!token);
+
+    // Listen for storage changes (cross-tab) or custom login event
+    const handleStorageChange = () => {
+      const newToken = localStorage.getItem("token");
+      setIsAuthenticated(!!newToken);
+    };
+
+    // Listen for custom login event (dispatched by login component)
+    const handleLoginEvent = () => {
+      setIsAuthenticated(true);
+    };
+
+    // Listen for custom logout event
+    const handleLogoutEvent = () => {
+      setIsAuthenticated(false);
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("loginSuccess", handleLoginEvent);
+    window.addEventListener("logout", handleLogoutEvent);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("loginSuccess", handleLoginEvent);
+      window.removeEventListener("logout", handleLogoutEvent);
+    };
   }, []);
 
   const changeFeature = (feature) => {
@@ -53,12 +80,14 @@ const Sidebar = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token"); // Clear token
-    setIsAuthenticated(false); // Update auth state
-    setSelectedFeature(""); // Reset selected feature
-    setMenuOpen(false); // Close menu
-    setShowDropdown(false); // Close dropdown
-    navigate("/"); // Redirect to homepage
+    localStorage.removeItem("token");
+    setIsAuthenticated(false);
+    setSelectedFeature("");
+    setMenuOpen(false);
+    setShowDropdown(false);
+    navigate("/");
+    // Dispatch logout event
+    window.dispatchEvent(new Event("logout"));
   };
 
   return (

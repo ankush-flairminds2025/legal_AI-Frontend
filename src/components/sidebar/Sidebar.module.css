@@ -158,3 +158,22 @@
   cursor: not-allowed;
   pointer-events: auto; /* Allows hover for tooltip */
 }
+
+
+.logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ff4d4f;
+}
+.logoutIcon {
+  font-size: 1.2rem;
+}
+.logout:hover {
+  background-color: rgba(255, 77, 79, 0.1);
+}
+@media (max-width: 768px) {
+  .logout {
+    padding: 12px 16px;
+  }
+}

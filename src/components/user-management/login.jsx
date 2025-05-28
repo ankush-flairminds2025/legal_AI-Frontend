@@ -58,6 +58,9 @@ const Login = () => {
       // If your API returns user role or other data, store it here
       // localStorage.setItem("role", response.data.user.role);
 
+      // Dispatch loginSuccess event to notify other components
+      window.dispatchEvent(new Event("loginSuccess"));
+
       navigate("/", { replace: true }); // Redirect to HomePage
     } catch (err) {
       setError(err.response?.data?.message || "Invalid email or password");
@@ -113,7 +116,7 @@ const Login = () => {
             />
           </div>
           <div className={styles.forgotPassword}>
-            <Link to="/forgot-password" className={styles.link} >
+            <Link to="/forgot-password" className={styles.link}>
               Forgot Password?
             </Link>
           </div>
