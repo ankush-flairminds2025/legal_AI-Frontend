@@ -33,7 +33,10 @@ export const uploadDraft = (uploadedFile,uploadDomain,uploadFileName) => {
   const response =  axios.post(
       `${ApiURL}upload-drafts/upload_drafts/`,
       formData,
-      {headers: { "Content-Type": "multipart/form-data" },}
+      {headers: 
+        { "Content-Type": "multipart/form-data" },
+        withCredentials: true
+      }
     );
     return response
 }
@@ -63,7 +66,11 @@ export const customDraftApi = (file,documentType,inputText,keyValues) => {
     const response =  axios.post(
         `${ApiURL}custom-doc/generate_custom_draft`,
         formData,
-        {headers: { "Content-Type": "multipart/form-data" },}
+        {
+          headers: 
+          { "Content-Type": "multipart/form-data" },
+          withCredentials:true
+        }
       );
       return response
 }
@@ -82,7 +89,11 @@ export const editLegalDraft = (file,documentType,inputText) => {
     const response =  axios.post(
         `${ApiURL}custom-doc/generate_custom_draft`,
         formData,
-        {headers: { "Content-Type": "multipart/form-data" },}
+        {
+          headers: 
+          { "Content-Type": "multipart/form-data" },
+            withCredentials: true,
+        }
       );
       return response
 }
@@ -96,7 +107,10 @@ export const analysis = (file,value) => {
     const response =  axios.post(
         `${ApiURL}summary/summarize_file`,
         formData,
-        {headers: { "Content-Type": "multipart/form-data" },}
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          withCredentials: true
+        }
       );
       return response
 }
@@ -127,7 +141,10 @@ export const legalBot = (input,flag, sessionId, file, presetPrompt, interviewer,
     const response =  axios.post(
         `${ApiURL}legal-bot/legal_bot`,
         formData,
-        {headers: { "Content-Type": "multipart/form-data" },}
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          withCredentials: true
+        }
       );
       return response
 }
@@ -141,6 +158,7 @@ export const clearHistoryAPI = (sessionId,flag) => {
         },
         headers: {
             "Content-Type": "multipart/form-data",
+            withCredentials: true
         },
     });
 }
@@ -152,7 +170,9 @@ export const suggestions = (file) => {
     const response =  axios.post(
         `${ApiURL}faq/legal_bot/faq`,
         formData,
-        {headers: { "Content-Type": "multipart/form-data" }}
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        withCredentials: true}
       );
       return response
 }
@@ -164,12 +184,14 @@ export const redlineComparator = (file1,file2) => {
     const formData = new FormData();
     formData.append("file1", file1);
     formData.append("file2", file2);
-
+    
     const response =  axios.post(
         `${ApiURL}redline-analysis/redline_analysis`,
         formData,
-        {headers: { "Content-Type": "multipart/form-data" },
-        responseType: "blob"}
+        {headers: { "Content-Type": "multipart/form-data"},
+        responseType: "blob",
+        withCredentials: true
+      }
       );
       return response
 }
@@ -182,7 +204,9 @@ export const contextualComparator = (file1,file2) => {
     const response =  axios.post(
         `${ApiURL}compare-doc/compare_documents`,
         formData,
-        {headers: { "Content-Type": "multipart/form-data" }}
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          withCredentials: true}
       );
       return response
 }
@@ -196,7 +220,10 @@ export const impactAnalysis = (file1,file2) => {
     const response =  axios.post(
         `${ApiURL}redline-analysis/redline_analysis`,
         formData,
-        {headers: { "Content-Type": "multipart/form-data" }}
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          withCredentials: true
+        }
       );
       return response
 }
@@ -217,6 +244,7 @@ export const signUpApi = async (username, email, password, firstname, lastname) 
     payload,
     {
       headers: { "Content-Type": "application/json" },
+      withCredentials: true
     }
   );
   return response;
@@ -238,9 +266,21 @@ export const loginApi = async (email, password) => {
        payload,
     {
       headers: { "Content-Type": "application/json" },
+      withCredentials: true
     }
     );
 
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+export const logoutApi = async () => {
+  try {
+  
+    const response = await axios.post(`${ApiURL}auth/logout`);
     return response;
   } catch (error) {
     throw error;
