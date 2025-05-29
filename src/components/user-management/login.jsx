@@ -27,15 +27,15 @@ const Login = () => {
 
   const validateForm = () => {
     const { email, password } = formData;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!email || !password) {
       return "Please fill in all fields";
     }
-    if (!emailRegex.test(email)) {
-      return "Please enter a valid email address";
-    }
-    return "";
+    // if (!emailRegex.test(email)) {
+    //   return "Please enter a valid email address";
+    // }
+    // return "";
   };
 
   const handleSubmit = async (e) => {
@@ -86,7 +86,7 @@ const Login = () => {
               Email Address
             </label>
             <input
-              type="email"
+              // type="email"
               id="email"
               name="email"
               value={formData.email}

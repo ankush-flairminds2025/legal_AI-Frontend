@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { FaBars, FaTimes, FaSignOutAlt } from "react-icons/fa";
 import styles from "./Sidebar.module.css";
+import { logoutApi } from "../../services/Api";
 
 const Sidebar = () => {
   const [selectedFeature, setSelectedFeature] = useState("");
@@ -57,12 +58,13 @@ const Sidebar = () => {
   };
 
   const handleLogout = () => {
+    logoutApi()
     localStorage.removeItem("token");
     setIsAuthenticated(false);
     setSelectedFeature("");
     setMenuOpen(false);
     navigate("/login");
-    window.dispatchEvent(new Event("logout"));
+    window.dispatchEvent(new Event("logout"));   
   };
 
   return (
