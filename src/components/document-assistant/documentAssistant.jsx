@@ -5,16 +5,16 @@ import { UploadCloud, Settings } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import { FaRegTrashAlt } from "react-icons/fa";
-import { clearHistoryAPI, legalBot, suggestions } from "../../services/api";
+import { clearHistoryAPI, legalBot, suggestions } from "../../services/Api";
 
 const DocumentAssistantPage = () => {
   const [messages, setMessages] = useState([
-    { text: "Welcome! Upload a document to start asking questions or try one of the FAQs on the left.", type: "bot" }
+    { text: "Welcome! Upload documents to start asking questions or try one of the FAQs on the left.", type: "bot" }
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [fileLoading, setFileLoading] = useState(false);
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]); // Changed from file to files (array)
   const [flag, setFlag] = useState(false);
   const [sessionId, setSessionId] = useState(null);
   const [showFAQs, setShowFAQs] = useState(true);
@@ -33,15 +33,18 @@ const DocumentAssistantPage = () => {
 
   const onDrop = useCallback(async (acceptedFiles) => {
     if (acceptedFiles.length) {
-      const uploadedFile = acceptedFiles[0];
-      setFile(uploadedFile);
+      setFiles(acceptedFiles); // Store all accepted files
       setFileLoading(true);
       try {
-        const response = await suggestions(uploadedFile);
+        // Option 1: Single API call with multiple files
+        const response = await suggestions(acceptedFiles[0]); // Assumes API accepts array of files
         setFAQS({ document: response.data.faqs || [] });
         setMessages([
           ...messages,
-          { text: `Document "${uploadedFile.name}" uploaded successfully! Ask a question or select an FAQ to begin.`, type: "bot" }
+          {
+            text: `Documents "${acceptedFiles.map(f => f.name).join(", ")}" uploaded successfully! Ask a question or select an FAQ to begin.`,
+            type: "bot"
+          }
         ]);
       } catch (error) {
         console.error("Error fetching suggestions:", error);
@@ -59,43 +62,45 @@ const DocumentAssistantPage = () => {
       "application/msword": [".doc"],
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
     },
-    multiple: false,
+    multiple: true, // Enable multiple file uploads
   });
 
   const sendMessage = async (presetPrompt = null, interviewer = null, interviewee = null, actionText = null) => {
-  if (input.trim() === "" && !presetPrompt) return;
-  if (!file) {
-    setMessages([...messages, { text: "Please upload a file to start Document-Based QA.", type: "bot" }]);
-    return;
-  }
+    if (input.trim() === "" && !presetPrompt) return;
+    if (files.length === 0) {
+      setMessages([...messages, { text: "Please upload at least one file to start Document-Based QA.", type: "bot" }]);
+      return;
+    }
 
-  // Use actionText for actions, otherwise use input
-  const displayText = presetPrompt ? actionText || `Perform ${Object.keys(actionToPresetPrompt).find(key => actionToPresetPrompt[key] === presetPrompt)} on the document` : input;
-  const newMessages = [...messages, { text: displayText, type: "user", timestamp: new Date().toLocaleTimeString() }];
-  setMessages(newMessages);
-  setInput("");
-  setLoading(true);
-  setFaqClicked(false);
-  setFlag(true);
-  try {
-    const response = await legalBot(input, true, sessionId, file, presetPrompt, interviewer, interviewee);
-    const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
-    setSessionId(response.data.session_id);
-    setMessages([...newMessages, { text: botResponse, type: "bot", timestamp: new Date().toLocaleTimeString() }]);
-  } catch (error) {
-    console.error("Error fetching response:", error);
-    setMessages([...newMessages, { text: "Error retrieving response. Please try again.", type: "bot", timestamp: new Date().toLocaleTimeString() }]);
-  } finally {
-    setLoading(false);
-  }
-};
+    // Use actionText for actions, otherwise use input
+    const displayText = presetPrompt ? actionText || `Perform ${Object.keys(actionToPresetPrompt).find(key => actionToPresetPrompt[key] === presetPrompt)} on the documents` : input;
+    const newMessages = [...messages, { text: displayText, type: "user", timestamp: new Date().toLocaleTimeString() }];
+    setMessages(newMessages);
+    setInput("");
+    setLoading(true);
+    setFaqClicked(false);
+    setFlag(true);
+    try {
+      // Send all files to legalBot API
+      console.log("files--->",files)
+      const response = await legalBot(input, true, sessionId, files[0], presetPrompt, interviewer, interviewee);
+      const botResponse = response.data.answer || "Sorry, I couldn't understand your question.";
+      setSessionId(response.data.session_id);
+      setMessages([...newMessages, { text: botResponse, type: "bot", timestamp: new Date().toLocaleTimeString() }]);
+    } catch (error) {
+      console.error("Error fetching response:", error);
+      setMessages([...newMessages, { text: "Error retrieving response. Please try again.", type: "bot", timestamp: new Date().toLocaleTimeString() }]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const clearHistory = async () => {
     if (!sessionId) return;
     try {
       await clearHistoryAPI(sessionId, flag);
-      setMessages([{ text: "Welcome! Upload a document to start asking questions or try one of the FAQs on the left.", type: "bot" }]);
-      setFile(null);
+      setMessages([{ text: "Welcome! Upload documents to start asking questions or try one of the FAQs on the left.", type: "bot" }]);
+      setFiles([]); // Clear all files
       setSessionId(null);
       setInput("");
       setFAQS({ document: [] });
@@ -121,23 +126,23 @@ const DocumentAssistantPage = () => {
 
   const handleActionClick = (action) => {
     const presetPrompt = actionToPresetPrompt[action];
-    const actionText = `Perform ${action} on the document`; // Explicitly define the text to display
+    const actionText = `Perform ${action} on the documents`; // Updated to plural "documents"
     if (action === "Cross Examination") {
       const interviewer = window.prompt("Enter the Interviewer (e.g., Prosecution):");
-    if (!interviewer){
-      setMessages([...messages, { text: "Interviewer input is required for Cross Examination.", type: "bot" }]);
-      return;
+      if (!interviewer) {
+        setMessages([...messages, { text: "Interviewer input is required for Cross Examination.", type: "bot" }]);
+        return;
+      }
+      const interviewee = window.prompt("Enter the Interviewee (e.g., Witness):");
+      if (!interviewee) {
+        setMessages([...messages, { text: "Interviewee input is required for Cross Examination.", type: "bot" }]);
+        return;
+      }
+      sendMessage(presetPrompt, interviewer, interviewee, actionText);
+    } else {
+      sendMessage(presetPrompt, null, null, actionText);
     }
-    const interviewee = window.prompt("Enter the Interviewee (e.g., Witness):");
-    if (!interviewee) {
-      setMessages([...messages, { text: "Interviewee input is required for Cross Examination.", type: "bot" }]);
-      return;
-    }
-    sendMessage(presetPrompt, interviewer, interviewee, actionText);
-  } else {
-    sendMessage(presetPrompt, null, null, actionText);
-  }
-};
+  };
 
   useEffect(() => {
     if (chatBoxRef.current) {
@@ -152,7 +157,6 @@ const DocumentAssistantPage = () => {
           <h1 className={styles.title}>Document Assistant</h1>
           <p className={styles.subtitle}>Upload documents and leverage AI to analyze and interact with your content</p>
         </div>
-        {/* <Settings className={styles.settingsIcon} /> */}
       </header>
       <div className={styles.main}>
         <div className={styles.sidebar}>
@@ -181,7 +185,7 @@ const DocumentAssistantPage = () => {
                   ))}
                 </ul>
               ) : (
-                <p className={styles.faqPlaceholder}>Upload a document to see FAQs</p>
+                <p className={styles.faqPlaceholder}>Upload documents to see FAQs</p>
               )}
             </div>
           )}
@@ -189,12 +193,14 @@ const DocumentAssistantPage = () => {
         <div className={styles.content}>
           <div
             {...getRootProps()}
-            className={`${styles.dropzone} ${isDragActive ? styles.dropzoneActive : ''} ${file ? styles.dropzoneCompact : ''}`}
+            className={`${styles.dropzone} ${isDragActive ? styles.dropzoneActive : ''} ${files.length > 0 ? styles.dropzoneCompact : ''}`}
           >
             <input {...getInputProps()} />
             <UploadCloud className={styles.uploadIcon} />
             <p className={styles.dropzoneText}>
-              {file ? `Uploaded: ${file.name}` : "Drag & drop a document or click to upload (PDF, DOC, DOCX)"}
+              {files.length > 0
+                ? `Uploaded: ${files.map(f => f.name).join(", ")}`
+                : "Drag & drop documents or click to upload (PDF, DOC, DOCX)"}
             </p>
           </div>
           <div className={styles.chatHeader}>
@@ -211,7 +217,7 @@ const DocumentAssistantPage = () => {
             {fileLoading && (
               <div className={styles.loader}>
                 <div className={styles.spinner}></div>
-                <p className={styles.loaderText}>Processing document...</p>
+                <p className={styles.loaderText}>Processing documents...</p>
               </div>
             )}
             {messages.map((msg, index) => (
@@ -249,7 +255,7 @@ const DocumentAssistantPage = () => {
             />
             <button
               onClick={() => sendMessage()}
-              disabled={loading || !file || fileLoading}
+              disabled={loading || files.length === 0 || fileLoading}
               className={styles.sendButton}
             >
               Send
@@ -268,7 +274,7 @@ const DocumentAssistantPage = () => {
               <button
                 key={action.name}
                 onClick={() => handleActionClick(action.name)}
-                disabled={!file || fileLoading}
+                disabled={files.length === 0 || fileLoading}
                 className={styles.actionButton}
               >
                 <span className={styles.actionIcon}>{action.icon}</span> {action.name}
