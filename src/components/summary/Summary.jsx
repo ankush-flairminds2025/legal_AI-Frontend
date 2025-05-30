@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
 import styles from "./Summary.module.css";
-import { analysis } from "../../services/api";
+import { analysis } from "../../services/Api";
 import { Link, useNavigate } from "react-router-dom";
 
 const SummaryPage = () => {

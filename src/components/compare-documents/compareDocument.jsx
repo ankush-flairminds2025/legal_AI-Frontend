@@ -4,7 +4,7 @@ import { UploadCloud, X, FileText } from "lucide-react";
 import { Collapse } from "antd";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { redlineComparator, contextualComparator, impactAnalysis } from "../../services/api";
+import { redlineComparator, contextualComparator, impactAnalysis } from "../../services/Api";
 import styles from "./compareDocument.module.css";
 
 const { Panel } = Collapse;

@@ -3,7 +3,7 @@ import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { UploadCloud } from "lucide-react";
 import { Link } from "react-router-dom";
-import { customDraftApi, uploadDraft } from "../../services/api";
+import { customDraftApi, uploadDraft } from "../../services/Api";
 
 const CustomDraftPage = () => {
   const [file, setFile] = useState(null);

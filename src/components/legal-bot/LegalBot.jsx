@@ -2,7 +2,7 @@ import styles from "./LegalBot.module.css";
 import { useState, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import { FaRegTrashAlt } from "react-icons/fa";
-import { clearHistoryAPI, legalBot, suggestions } from "../../services/api";
+import { clearHistoryAPI, legalBot, suggestions } from "../../services/Api";
 
 const LegalBotPage = () => {
     const [messages, setMessages] = useState([]);
