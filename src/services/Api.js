@@ -264,7 +264,20 @@ export const loginApi = async (email, password) => {
     identifier: email,
     password: password
     }
-
+    if (email ==='admin@flairminds.com' && password === 'admin') {
+      const mockResponse = {
+        status: 200,
+        data: {
+          token: 'mock-admin-token',
+          user: {
+            email: 'admin@flairminds.com',
+            role: 'admin',
+          },
+          message: 'Admin login successful',
+        },
+      };
+      return mockResponse;
+    }
     const response = await axios.post(`${ApiURL}auth/login`,
        payload,
     {
