@@ -7,6 +7,8 @@ import * as XLSX from "xlsx";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 import "react-pdf/dist/esm/Page/TextLayer.css";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 // Set PDF.js worker source
 pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
@@ -33,6 +35,18 @@ const LegalDrafting = () => {
   const [previousContent, setPreviousContent] = useState(null);
   const [pdfError, setPdfError] = useState(null);
   const [isHtmlResponse, setIsHtmlResponse] = useState(false);
+
+  const notifyError = (message) => {
+    toast.error(message, {
+      position: "top-right",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+    });
+  };
 
   const fetchCategories = async () => {
     try {
@@ -85,6 +99,7 @@ const LegalDrafting = () => {
         };
         reader.onerror = () => {
           setPopupContent("Error reading the file.");
+          notifyError("Error reading the file.");
         };
         reader.readAsText(blob);
       } else if (fileExtension === "pdf") {
@@ -108,8 +123,12 @@ const LegalDrafting = () => {
       }
     } catch (err) {
       console.error("Error fetching document", err);
+      const errorMessage = err.response?.status === 409 
+        ? "Conflict: Unable to fetch the document due to a conflict."
+        : err.response?.data?.detail || "Error fetching document.";
       setPopupContent("Error fetching document.");
       setPdfError("Failed to fetch document.");
+      notifyError(errorMessage);
     } finally {
       setIsFetching(false);
     }
@@ -132,7 +151,10 @@ const LegalDrafting = () => {
         URL.revokeObjectURL(url);
       } catch (err) {
         console.error("Error downloading document", err);
-        alert("Error downloading document.");
+        const errorMessage = err.response?.status === 409 
+          ? "Conflict: Unable to download the document due to a conflict."
+          : err.response?.data?.detail || "Error downloading document.";
+        notifyError(errorMessage);
       }
     } else if (fileBlob && selectedOption) {
       const url = URL.createObjectURL(fileBlob);
@@ -153,7 +175,7 @@ const LegalDrafting = () => {
   const handleUploadSubmit = async (event) => {
     event.preventDefault();
     if (!uploadedFile || !uploadDomain || !uploadFileName) {
-      alert("Please fill in all fields.");
+      notifyError("Please fill in all fields.");
       return;
     }
 
@@ -161,9 +183,21 @@ const LegalDrafting = () => {
       await uploadDraft(uploadedFile, uploadDomain, uploadFileName);
       setShowUploadPopup(false);
       await fetchCategories();
+      toast.success("File uploaded successfully!", {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+      });
     } catch (err) {
       console.error("Error uploading file", err);
-      alert("Error uploading file.");
+      const errorMessage = err.response?.status === 409 
+        ? "Conflict: A file with this name already exists."
+        : err.response?.data?.detail || "Error uploading file.";
+      notifyError(errorMessage);
     }
   };
 
@@ -217,10 +251,23 @@ const LegalDrafting = () => {
       } else {
         setPopupContent("Updated content cannot be previewed.");
       }
+      toast.success("Document updated successfully!", {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+      });
     } catch (err) {
       console.error("Error updating document:", err);
+      const errorMessage = err.response?.status === 409 
+        ? "Conflict: Unable to update the document due to a conflict."
+        : err.response?.data?.detail || `Failed to update document: ${err.message}`;
       setPdfError(`Failed to update document: ${err.message}`);
       setPopupContent(previousContent);
+      notifyError(errorMessage);
     } finally {
       setIsFetching(false);
       setIsEditing(true);
@@ -246,11 +293,14 @@ const LegalDrafting = () => {
 
   const onDocumentLoadError = (error) => {
     console.error("PDF Load Error:", error);
-    setPdfError("Failed to load PDF file.");
+    const errorMessage = "Failed to load PDF file.";
+    setPdfError(errorMessage);
+    notifyError(errorMessage);
   };
 
   return (
     <div className={styles.container}>
+      <ToastContainer />
       <div className={styles.hero}>
         <img
           src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80"

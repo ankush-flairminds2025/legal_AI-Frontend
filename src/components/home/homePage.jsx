@@ -1,7 +1,7 @@
 import { useState, useEffect, memo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Tilt } from "react-tilt";
+import Tilt from "react-parallax-tilt"; // Import react-parallax-tilt
 import { FaFileAlt, FaSearch, FaBalanceScale, FaRobot, FaGavel, FaSun, FaMoon } from "react-icons/fa";
 import styles from "./homePage.module.css";
 import LegalBot from "./assets/legal-bot.jpg";
@@ -18,7 +18,13 @@ const FeatureCard = memo(({ feature, index, hoveredFeature, setHoveredFeature, n
     onMouseLeave={() => setHoveredFeature(null)}
     aria-label={`Learn more about ${feature.title}`}
   >
-    <Tilt options={{ max: 8, scale: 1.01, speed: 200 }}>
+    <Tilt
+      tiltMaxAngleX={8}
+      tiltMaxAngleY={8}
+      scale={1.01}
+      transitionSpeed={200}
+      perspective={1000}
+    >
       <motion.div
         className={`${styles.featureCard} ${
           hoveredFeature === index ? styles.featureCardHover : ""
@@ -27,7 +33,7 @@ const FeatureCard = memo(({ feature, index, hoveredFeature, setHoveredFeature, n
         }`}
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: visibleFeatures.includes(index) ? 1 : 0, y: visibleFeatures.includes(index) ? 0 : 15 }}
-        transition={{ duration: 0.3, delay: index * 0.15 }} // Faster animation and delay
+        transition={{ duration: 0.3, delay: index * 0.15 }}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => e.key === "Enter" && navigate(feature.path)}
@@ -85,20 +91,13 @@ const HomePage = () => {
       path: "/legal-drafting",
       image: legalDrafting,
     },
-     {
+    {
       icon: <FaSearch />,
       title: "Document Assistant",
       description: "Upload any legal document and receive an intelligent summary and AI-generated commentary.",
       path: "/document-assistant",
       image: documentAnalysis,
     },
-    // {
-    //   icon: <FaSearch />,
-    //   title: "Document Analysis",
-    //   description: "Upload any legal document and receive an intelligent summary and AI-generated commentary.",
-    //   path: "/analysis",
-    //   image: documentAnalysis,
-    // },
     {
       icon: <FaBalanceScale />,
       title: "Document Comparator",
@@ -133,7 +132,6 @@ const HomePage = () => {
     },
   ];
 
-  // Sequential card reveal
   useEffect(() => {
     const timers = features.map((_, index) => {
       return setTimeout(() => {
@@ -143,15 +141,14 @@ const HomePage = () => {
           }
           return prev;
         });
-      }, index * 10); // Reduced to 150ms for faster sequence
+      }, index * 10);
     });
 
     return () => {
-      timers.forEach(clearTimeout); // Cleanup timers
+      timers.forEach(clearTimeout);
     };
   }, [features]);
 
-  // Preload images
   useEffect(() => {
     const images = features.map((feature) => feature.image);
     images.forEach((src) => {
@@ -174,7 +171,7 @@ const HomePage = () => {
         className={styles.hero}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.6 }} // Slightly faster hero animation
+        transition={{ duration: 0.6 }}
       >
         <div className={styles.heroOverlay}></div>
         <h1 className={styles.heroTitle}>Empowering Legal Professionals with AI</h1>

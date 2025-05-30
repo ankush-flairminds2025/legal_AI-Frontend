@@ -1,32 +1,70 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { FaBars, FaTimes, FaSignOutAlt } from "react-icons/fa";
 import styles from "./Sidebar.module.css";
-import { useState } from "react";
-import { FaBars, FaTimes } from "react-icons/fa";
+import { logoutApi } from "../../services/Api";
 
 const Sidebar = () => {
   const [selectedFeature, setSelectedFeature] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showDropdown, setShowDropdown] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("token"));
   const navigate = useNavigate();
+
+  // Check authentication status on mount and listen for login events
+  useEffect(() => {
+    // Initial check
+    const token = localStorage.getItem("token");
+    setIsAuthenticated(!!token);
+
+    // Listen for storage changes (cross-tab) or custom login event
+    const handleStorageChange = () => {
+      const newToken = localStorage.getItem("token");
+      setIsAuthenticated(!!newToken);
+    };
+
+    // Listen for custom login event (dispatched by login component)
+    const handleLoginEvent = () => {
+      setIsAuthenticated(true);
+    };
+
+    // Listen for custom logout event
+    const handleLogoutEvent = () => {
+      setIsAuthenticated(false);
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("loginSuccess", handleLoginEvent);
+    window.addEventListener("logout", handleLogoutEvent);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("loginSuccess", handleLoginEvent);
+      window.removeEventListener("logout", handleLogoutEvent);
+    };
+  }, []);
 
   const changeFeature = (feature) => {
     setSelectedFeature(feature);
     setMenuOpen(false);
-    setShowDropdown(false);
   };
 
-  const handleDropdownSelect = (option) => {
-    setSelectedFeature("compare_documents");
+  const handleRestrictedClick = (feature, path, state = {}) => {
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+    changeFeature(feature);
+    navigate(path, { state });
+  };
+
+  const handleLogout = () => {
+    logoutApi()
+    localStorage.removeItem("token");
+    setIsAuthenticated(false);
+    setSelectedFeature("");
     setMenuOpen(false);
-    setShowDropdown(false);
-    navigate("/compare-documents", { state: { comparisonType: option } });
-  };
-
-  const handleComparatorClick = () => {
-    setSelectedFeature("compare_documents");
-    setShowDropdown(!showDropdown);
-    // Navigate with default comparisonType if not selecting from dropdown
-    navigate("/compare-documents", { state: { comparisonType: "contextual" } });
+    navigate("/login");
+    window.dispatchEvent(new Event("logout"));   
   };
 
   return (
@@ -52,121 +90,98 @@ const Sidebar = () => {
       </div>
 
       <div className={`${styles.navLinks} ${menuOpen ? styles.open : ""}`}>
-        <Link
-          to="/legal-drafting"
-          className={styles.link}
-          onClick={() => changeFeature("legal-drafting")}
+        <div
+          className={`${styles.link} ${styles.listItem} ${
+            selectedFeature === "legal-drafting" ? styles.active : ""
+          } ${!isAuthenticated ? styles.disabled : ""}`}
+          onClick={() => handleRestrictedClick("legal-drafting", "/legal-drafting")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) =>
+            e.key === "Enter" && handleRestrictedClick("legal-drafting", "/legal-drafting")
+          }
           aria-label="Legal Drafting"
+          title={!isAuthenticated ? "Please log in to access Legal Drafting" : ""}
         >
-          <div
-            className={`${styles.listItem} ${
-              selectedFeature === "legal-drafting" ? styles.active : ""
-            }`}
-          >
-            Legal Drafting
-          </div>
-        </Link>
-
-        {/* <Link
-          to="/analysis"
-          className={styles.link}
-          onClick={() => changeFeature("analysis")}
-          aria-label="Analysis"
-        >
-          <div
-            className={`${styles.listItem} ${
-              selectedFeature === "analysis" ? styles.active : ""
-            }`}
-          >
-            Analysis
-          </div>
-        </Link> */}
-
-        <Link
-          to="/document-assistant"
-          className={styles.link}
-          onClick={() => changeFeature("document-assistant")}
-          aria-label="Document Assistant"
-        >
-          <div
-            className={`${styles.listItem} ${
-              selectedFeature === "document-assistant" ? styles.active : ""
-            }`}
-          >
-            Document Assistant
-          </div>
-        </Link>
-
-        <div className={styles.dropdownContainer}>
-          <div
-            className={`${styles.link} ${styles.listItem} ${
-              selectedFeature === "compare_documents" ? styles.active : ""
-            }`}
-            onClick={handleComparatorClick}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === "Enter" && handleComparatorClick()}
-          >
-            Document Comparator
-          </div>
-
-          {showDropdown && (
-            <div className={styles.dropdown}>
-              <div
-                className={styles.dropdownItem}
-                onClick={() => handleDropdownSelect("contextual")}
-                role="menuitem"
-                tabIndex={0}
-                onKeyDown={(e) =>
-                  e.key === "Enter" && handleDropdownSelect("contextual")
-                }
-              >
-                Contextual
-              </div>
-              <div
-                className={styles.dropdownItem}
-                onClick={() => handleDropdownSelect("redline")}
-                role="menuitem"
-                tabIndex={0}
-                onKeyDown={(e) =>
-                  e.key === "Enter" && handleDropdownSelect("redline")
-                }
-              >
-                Redline
-              </div>
-            </div>
-          )}
+          Legal Drafting
         </div>
 
-        <Link
-          to="/legal-bot"
-          className={styles.link}
-          onClick={() => changeFeature("legal_bot")}
-          aria-label="Legal Bot"
+        <div
+          className={`${styles.link} ${styles.listItem} ${
+            selectedFeature === "document-assistant" ? styles.active : ""
+          } ${!isAuthenticated ? styles.disabled : ""}`}
+          onClick={() => handleRestrictedClick("document-assistant", "/document-assistant")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) =>
+            e.key === "Enter" && handleRestrictedClick("document-assistant", "/document-assistant")
+          }
+          aria-label="Document Assistant"
+          title={!isAuthenticated ? "Please log in to access Document Assistant" : ""}
         >
-          <div
-            className={`${styles.listItem} ${
-              selectedFeature === "legal_bot" ? styles.active : ""
-            }`}
-          >
-            Legal Bot
-          </div>
-        </Link>
+          Document Assistant
+        </div>
 
-        <Link
-          to="/virtual-courtroom"
-          className={styles.link}
-          onClick={() => changeFeature("virtual_courtroom")}
-          aria-label="Virtual Courtroom"
+        <div
+          className={`${styles.link} ${styles.listItem} ${
+            selectedFeature === "compare_documents" ? styles.active : ""
+          } ${!isAuthenticated ? styles.disabled : ""}`}
+          onClick={() => handleRestrictedClick("compare_documents", "/compare-documents", { comparisonType: "contextual" })}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) =>
+            e.key === "Enter" && handleRestrictedClick("compare_documents", "/compare-documents", { comparisonType: "contextual" })
+          }
+          aria-label="Document Comparator"
+          title={!isAuthenticated ? "Please log in to access Document Comparator" : ""}
         >
+          Document Comparator
+        </div>
+
+        <div
+          className={`${styles.link} ${styles.listItem} ${
+            selectedFeature === "legal_bot" ? styles.active : ""
+          } ${!isAuthenticated ? styles.disabled : ""}`}
+          onClick={() => handleRestrictedClick("legal_bot", "/legal-bot")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) =>
+            e.key === "Enter" && handleRestrictedClick("legal_bot", "/legal-bot")
+          }
+          aria-label="Legal Bot"
+          title={!isAuthenticated ? "Please log in to access Legal Bot" : ""}
+        >
+          Legal Bot
+        </div>
+
+        <div
+          className={`${styles.link} ${styles.listItem} ${
+            selectedFeature === "virtual_courtroom" ? styles.active : ""
+          } ${!isAuthenticated ? styles.disabled : ""}`}
+          onClick={() => handleRestrictedClick("virtual_courtroom", "/virtual-courtroom")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) =>
+            e.key === "Enter" && handleRestrictedClick("virtual_courtroom", "/virtual-courtroom")
+          }
+          aria-label="Virtual Courtroom"
+          title={!isAuthenticated ? "Please log in to access Virtual Courtroom" : ""}
+        >
+          Virtual Courtroom
+        </div>
+
+        {isAuthenticated && (
           <div
-            className={`${styles.listItem} ${
-              selectedFeature === "virtual_courtroom" ? styles.active : ""
-            }`}
+            className={`${styles.link} ${styles.listItem} ${styles.logout}`}
+            onClick={handleLogout}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === "Enter" && handleLogout()}
+            aria-label="Log Out"
           >
-            Virtual Courtroom
+            <FaSignOutAlt className={styles.logoutIcon} /> Log Out
           </div>
-        </Link>
+        )}
       </div>
     </div>
   );
