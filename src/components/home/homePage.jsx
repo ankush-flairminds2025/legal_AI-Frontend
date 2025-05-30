@@ -6,7 +6,7 @@ import { FaFileAlt, FaSearch, FaBalanceScale, FaRobot, FaGavel, FaSun, FaMoon } 
 import styles from "./homePage.module.css";
 import LegalBot from "./assets/legal-bot.jpg";
 import documentComparator from "./assets/document-comparator.png";
-import legalDrafting from "./assets/legalDrafting.jpg";
+import legalDrafting from "./assets/LegalDrafting.jpg";
 import virtualCourtroom from "./assets/virtual-courtroom.jpg";
 import documentAnalysis from "./assets/document-analysis.jpg";
 
