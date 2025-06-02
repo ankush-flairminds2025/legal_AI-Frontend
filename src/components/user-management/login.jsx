@@ -93,7 +93,7 @@ const Login = () => {
               onChange={handleChange}
               required
               className={styles.input}
-              placeholder="Enter your email"
+              placeholder="Enter your email (Ex. admin@flairminds.com)"
               aria-required="true"
               disabled={loading}
             />
@@ -110,7 +110,7 @@ const Login = () => {
               onChange={handleChange}
               required
               className={styles.input}
-              placeholder="Enter your password"
+              placeholder="Enter your password (admin)"
               aria-required="true"
               disabled={loading}
             />
