@@ -1,7 +1,7 @@
 import styles from "./customDraft.module.css";
 import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { UploadCloud } from "lucide-react";
+import { UploadCloud, FileText, Key, Save, Download, X, ChevronDown, ChevronUp } from "lucide-react";
 import { Link } from "react-router-dom";
 import { customDraftApi, uploadDraft } from "../../services/Api";
 
@@ -17,6 +17,12 @@ const CustomDraftPage = () => {
   const [domainName, setDomainName] = useState("");
   const [fileName, setFileName] = useState("");
   const [isSplitPopup, setIsSplitPopup] = useState(false);
+  const [openSections, setOpenSections] = useState({
+    documentDetails: true,
+    uploadTemplate: true,
+    instructions: false,
+    keyInfo: false,
+  });
 
   const onDrop = useCallback((acceptedFiles) => {
     if (acceptedFiles.length) {
@@ -62,13 +68,12 @@ const CustomDraftPage = () => {
     }
 
     try {
-      // Convert result (HTML string) to a File object
       const blob = new Blob([result], { type: "text/html" });
       const generatedFile = new File([blob], `${fileName}.html`, { type: "text/html" });
 
       await uploadDraft(generatedFile, domainName, fileName);
       alert("Draft saved successfully!");
-      setIsSplitPopup(false); // Revert to full popup
+      setIsSplitPopup(false);
       setDomainName("");
       setFileName("");
     } catch (error) {
@@ -106,24 +111,27 @@ const CustomDraftPage = () => {
     setShowCompliancePopup(false);
   };
 
+  const toggleSection = (section) => {
+    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+
   const isSaveDisabled = !domainName || !fileName;
 
   return (
     <div className={styles.container}>
       {showCompliancePopup && (
         <div className={styles.popupOverlay}>
-          <div className={styles.popup}>
-            <h2 className={styles.compliancePopupContentHeader}>⚠ Compliance Notice</h2>
+          <div className={styles.compliancePopup}>
+            <h2 className={styles.compliancePopupContentHeader}>
+              <FileText className={styles.icon} /> Compliance Notice
+            </h2>
             <hr className={styles.separator} />
             <p className={styles.compliancePopupContent}>
-              The document generated on this page is created through an automated process and may not meet specific legal
-              requirements or jurisdictional regulations. This output is intended for reference purposes only and should
-              not be considered a legally binding document. We strongly recommend consulting a qualified attorney to
-              review and modify the document as per your needs.
+              The document generated is automated and may not meet specific legal requirements. It is for reference only
+              and not legally binding. Consult a qualified attorney for review.
             </p>
             <p className={styles.compliancePopupContent}>
-              Press <b>"Yes"</b> to proceed with generating a custom document, or <b>"No"</b> to explore pre-vetted legal
-              templates for guidance.
+              Press <b>"Yes"</b> to proceed, or <b>"No"</b> for pre-vetted templates.
             </p>
             <hr className={styles.separator} />
             <div className={styles.popupButtons}>
@@ -143,92 +151,163 @@ const CustomDraftPage = () => {
       {!showCompliancePopup && (
         <>
           <section className={styles.hero}>
-            <h1>Create your own custom legal document</h1>
-            <p>Just upload relevant document, and let the system build airtight drafts for you.</p>
+            <h1>Custom Legal Document Creator</h1>
+            <p>Effortlessly create professional drafts by uploading a template and adding details.</p>
           </section>
-          <div className={styles.card}>
-            <h2 className={styles.formHeading}>Upload Template & Add Metadata</h2>
-            <label className={styles.formLabel}>Document Name</label>
-            <textarea
-              className={styles.formTextarea}
-              placeholder="Name your document"
-              value={documentType}
-              onChange={(e) => setDocumentType(e.target.value)}
-            ></textarea>
-
-            <div
-              {...getRootProps()}
-              className={`${styles.dropzone} ${isDragActive ? styles.active : ""}`}
-            >
-              <input {...getInputProps()} />
-              <UploadCloud className={styles.icon} />
-              <p>Drag & drop a document here, or click to select</p>
-              {file && <p className={styles.fileName}>{file.name}</p>}
+          <div className={styles.cardContainer}>
+            <div className={styles.card}>
+              <div
+                className={styles.cardHeader}
+                onClick={() => toggleSection("documentDetails")}
+              >
+                <h2 className={styles.formHeading}>
+                  <FileText className={styles.iconSmall} /> Document Details
+                </h2>
+                {openSections.documentDetails ? (
+                  <ChevronUp className={styles.iconSmall} />
+                ) : (
+                  <ChevronDown className={styles.iconSmall} />
+                )}
+              </div>
+              {openSections.documentDetails && (
+                <div className={styles.cardContent}>
+                  <label className={styles.formLabel}>Document Name</label>
+                  <textarea
+                    className={styles.formTextarea}
+                    placeholder="Enter document name (e.g., Contract Agreement)"
+                    value={documentType}
+                    onChange={(e) => setDocumentType(e.target.value)}
+                  ></textarea>
+                </div>
+              )}
             </div>
 
-            <textarea
-              className={styles.inputTextarea}
-              placeholder="Tell the AI what you want in the document..."
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-            ></textarea>
-
-            <div className={styles.keyValueSection}>
-              <label className={styles.formLabel}>Add Key Information for the AI to Include:</label>
-              <div className={styles.exampleKeyValueRow}>
-                <span className={styles.exampleLabel}>Example:</span>
-                <div className={styles.keyValueRow}>
-                  <input
-                    type="text"
-                    placeholder="Key"
-                    className={`${styles.keyInput} ${styles.exampleInput}`}
-                    value="Donor"
-                    readOnly
-                  />
-                  <input
-                    type="text"
-                    placeholder="Value"
-                    className={`${styles.valueInput} ${styles.exampleInput}`}
-                    value="XYZ"
-                    readOnly
-                  />
-                </div>
+            <div className={styles.card}>
+              <div
+                className={styles.cardHeader}
+                onClick={() => toggleSection("uploadTemplate")}
+              >
+                <h2 className={styles.formHeading}>
+                  <UploadCloud className={styles.iconSmall} /> Upload Template
+                </h2>
+                {openSections.uploadTemplate ? (
+                  <ChevronUp className={styles.iconSmall} />
+                ) : (
+                  <ChevronDown className={styles.iconSmall} />
+                )}
               </div>
-
-              {keyValues.map((pair, index) => (
-                <div key={index} className={styles.keyValueRow}>
-                  <input
-                    type="text"
-                    placeholder="Key"
-                    className={styles.keyInput}
-                    value={pair.key}
-                    onChange={(e) => handleInputChange(index, "key", e.target.value)}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Value"
-                    className={styles.valueInput}
-                    value={pair.value}
-                    onChange={(e) => handleInputChange(index, "value", e.target.value)}
-                  />
-                  <button
-                    onClick={() => removeKeyValue(index)}
-                    className={styles.removeButton}
+              {openSections.uploadTemplate && (
+                <div className={styles.cardContent}>
+                  <div
+                    {...getRootProps()}
+                    className={`${styles.dropzone} ${isDragActive ? styles.active : ""}`}
                   >
-                    ✖
+                    <input {...getInputProps()} />
+                    <UploadCloud className={styles.icon} />
+                    <p>Drag & drop or click to select (PDF, DOC, DOCX)</p>
+                    {file && <p className={styles.fileName}>{file.name}</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className={styles.card}>
+              <div
+                className={styles.cardHeader}
+                onClick={() => toggleSection("instructions")}
+              >
+                <h2 className={styles.formHeading}>
+                  <FileText className={styles.iconSmall} /> Instructions for AI
+                </h2>
+                {openSections.instructions ? (
+                  <ChevronUp className={styles.iconSmall} />
+                ) : (
+                  <ChevronDown className={styles.iconSmall} />
+                )}
+              </div>
+              {openSections.instructions && (
+                <div className={styles.cardContent}>
+                  <textarea
+                    className={styles.inputTextarea}
+                    placeholder="Provide specific instructions (e.g., 'Include a non-compete clause')"
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                  ></textarea>
+                </div>
+              )}
+            </div>
+
+            <div className={styles.card}>
+              <div
+                className={styles.cardHeader}
+                onClick={() => toggleSection("keyInfo")}
+              >
+                <h2 className={styles.formHeading}>
+                  <Key className={styles.iconSmall} /> Key Information
+                </h2>
+                {openSections.keyInfo ? (
+                  <ChevronUp className={styles.iconSmall} />
+                ) : (
+                  <ChevronDown className={styles.iconSmall} />
+                )}
+              </div>
+              {openSections.keyInfo && (
+                <div className={styles.cardContent}>
+                  <div className={styles.exampleKeyValueRow}>
+                    <span className={styles.exampleLabel}>Example:</span>
+                    <div className={styles.keyValueRow}>
+                      <input
+                        type="text"
+                        placeholder="Key"
+                        className={`${styles.keyInput} ${styles.exampleInput}`}
+                        value="Donor"
+                        readOnly
+                      />
+                      <input
+                        type="text"
+                        placeholder="Value"
+                        className={`${styles.valueInput} ${styles.exampleInput}`}
+                        value="XYZ"
+                        readOnly
+                      />
+                    </div>
+                  </div>
+                  {keyValues.map((pair, index) => (
+                    <div key={index} className={styles.keyValueRow}>
+                      <input
+                        type="text"
+                        placeholder="Key (e.g., Party Name)"
+                        className={styles.keyInput}
+                        value={pair.key}
+                        onChange={(e) => handleInputChange(index, "key", e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Value (e.g., John Doe)"
+                        className={styles.valueInput}
+                        value={pair.value}
+                        onChange={(e) => handleInputChange(index, "value", e.target.value)}
+                      />
+                      <button
+                        onClick={() => removeKeyValue(index)}
+                        className={styles.removeButton}
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ))}
+                  <button onClick={addKeyValue} className={styles.addKeyValueButton}>
+                    + Add Key-Value
                   </button>
                 </div>
-              ))}
-              <button onClick={addKeyValue} className={styles.addKeyValueButton}>
-                + Add Key-Value
-              </button>
+              )}
             </div>
+          </div>
 
-            <div className={styles.buttonContainer}>
-              <button onClick={handleCustomGeneration} className={styles.submitButton}>
-                Submit
-              </button>
-            </div>
+          <div className={styles.stickyButtonContainer}>
+            <button onClick={handleCustomGeneration} className={styles.submitButton}>
+              Generate Document
+            </button>
           </div>
         </>
       )}
@@ -245,7 +324,7 @@ const CustomDraftPage = () => {
                       className={styles.closeButton}
                       onClick={() => setShowPopup(false)}
                     >
-                      ✖
+                      <X size={20} />
                     </button>
                   </div>
                   <div className={styles.popupContent}>
@@ -257,12 +336,14 @@ const CustomDraftPage = () => {
                   </div>
                 </div>
                 <div className={styles.popupRightSection}>
-                  <h2 className={styles.formHeading}>Save Your Draft</h2>
+                  <h2 className={styles.formHeading}>
+                    <Save className={styles.iconSmall} /> Save Your Draft
+                  </h2>
                   <label className={styles.formLabel}>Domain Name</label>
                   <input
                     type="text"
                     className={styles.formInput}
-                    placeholder="Enter domain name (e.g., Legal, Finance)"
+                    placeholder="Enter domain (e.g., Legal, Finance)"
                     value={domainName}
                     onChange={(e) => setDomainName(e.target.value)}
                   />
@@ -270,7 +351,7 @@ const CustomDraftPage = () => {
                   <input
                     type="text"
                     className={styles.formInput}
-                    placeholder="Enter file name"
+                    placeholder="Enter file name (e.g., Contract_2025)"
                     value={fileName}
                     onChange={(e) => setFileName(e.target.value)}
                   />
@@ -281,7 +362,7 @@ const CustomDraftPage = () => {
                       disabled={isSaveDisabled}
                       title={isSaveDisabled ? "Please provide domain name and file name" : ""}
                     >
-                      Save
+                      Save Draft
                     </button>
                   </div>
                 </div>
@@ -294,7 +375,7 @@ const CustomDraftPage = () => {
                     className={styles.closeButton}
                     onClick={() => setShowPopup(false)}
                   >
-                    ✖
+                    <X size={20} />
                   </button>
                 </div>
                 <div className={styles.popupContent}>
@@ -308,13 +389,13 @@ const CustomDraftPage = () => {
                       className={styles.downloadButton}
                       onClick={handleDownload}
                     >
-                      Download
+                      <Download size={16} /> Download
                     </button>
                     <button
                       className={styles.submitButton}
                       onClick={handleSaveDraftClick}
                     >
-                      Save Draft
+                      <Save size={16} /> Save Draft
                     </button>
                   </div>
                 </div>
